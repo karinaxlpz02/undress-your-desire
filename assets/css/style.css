@@ -361,8 +361,7 @@ button:hover { text-decoration: none; }
 #collection-scene { position: sticky; top: 3rem; height: calc(100svh - 10rem); min-height: 24rem; overflow: hidden; }
 #globe-space { position: relative; inset: auto; display: block; width: 100%; height: 100%; min-height: 0; perspective: 1100px; touch-action: pan-y; }
 #globe { --pix-radius: min(31vw, 31vh); position: absolute; top: 50%; left: 50%; width: 0; height: 0; margin: 0; transform: rotateX(-8deg) rotateY(var(--pix-scroll-angle, 0deg)); transform-style: preserve-3d; will-change: transform; }
-#globe::before, #globe::after { position: absolute; top: 0; left: 0; width: calc(var(--pix-radius) + var(--pix-radius)); height: calc(var(--pix-radius) + var(--pix-radius)); border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 50%; content: ""; pointer-events: none; transform: translate(-50%, -50%); }
-#globe::after { transform: translate(-50%, -50%) rotateY(65deg) scaleX(.64); }
+#globe::before, #globe::after { display: none; }
 #globe .globe-image { position: absolute; top: 0; left: 0; display: block; width: var(--pix-tile-size, clamp(54px, 18vmin, 96px)); max-width: none; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; background: transparent; transform: translate(-50%, -50%) rotateY(var(--pix-longitude, 0deg)) rotateX(var(--pix-latitude, 0deg)) translateZ(var(--pix-radius, 31vmin)) rotateY(calc(0deg - var(--pix-longitude, 0deg))) rotateX(calc(0deg - var(--pix-latitude, 0deg))) translate3d(var(--pix-x, 0px), var(--pix-y, 0px), 0) scale(var(--pix-scale, 1)); transform-style: preserve-3d; backface-visibility: hidden; transition: transform .35s ease-out; will-change: transform; }
 #globe .globe-image:hover { z-index: 2; --pix-scale: 1.12; }
 #globe .globe-image img { display: block; width: 100%; height: 100%; object-fit: cover; }

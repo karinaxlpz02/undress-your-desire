@@ -1,9 +1,9 @@
-class F extends Error {
+class I extends Error {
   constructor(t) {
     super(t), this.name = "BrowserWhisperError";
   }
 }
-class kt extends F {
+class kt extends I {
   constructor(t, n) {
     super(
       `Failed to load model "${t}". ` + (n instanceof Error ? n.message : String(n ?? ""))
@@ -11,9 +11,9 @@ class kt extends F {
   }
 }
 function xt(e) {
-  return e.loadModelId ? new kt(e.loadModelId, new Error(e.message)) : new F(e.message);
+  return e.loadModelId ? new kt(e.loadModelId, new Error(e.message)) : new I(e.message);
 }
-const te = 48e4;
+const ee = 48e4;
 class vt {
   constructor(t) {
     this.onChunk = t;
@@ -29,7 +29,7 @@ class vt {
    * Emits complete 30-second chunks as soon as they are available.
    */
   push(t) {
-    for (this.buffer.push(t), this.bufferedSamples += t.length; this.bufferedSamples >= te; ) {
+    for (this.buffer.push(t), this.bufferedSamples += t.length; this.bufferedSamples >= ee; ) {
       const n = this.extractChunk(), r = this.consumedSamples / 16e3;
       this.consumedSamples += n.length, this.bufferedSamples -= n.length, this.onChunk({ samples: n, timestamp: r, duration: n.length / 16e3, final: !1 });
     }
@@ -42,11 +42,11 @@ class vt {
   flush() {
     const t = this.extractAll(), n = this.consumedSamples / 16e3;
     if (t.length === 0) {
-      const a = new Float32Array(te);
-      this.onChunk({ samples: a, timestamp: n, duration: 0, final: !0 });
+      const o = new Float32Array(ee);
+      this.onChunk({ samples: o, timestamp: n, duration: 0, final: !0 });
       return;
     }
-    const r = new Float32Array(te);
+    const r = new Float32Array(ee);
     r.set(t), this.onChunk({ samples: r, timestamp: n, duration: t.length / 16e3, final: !0 });
   }
   // ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ class vt {
   // ---------------------------------------------------------------------------
   /** Pull exactly CHUNK_SIZE samples from the head of the buffer */
   extractChunk() {
-    return this.extractN(te);
+    return this.extractN(ee);
   }
   /** Pull all remaining samples from the buffer */
   extractAll() {
@@ -65,8 +65,8 @@ class vt {
     const n = new Float32Array(t);
     let r = 0;
     for (; r < t && this.buffer.length > 0; ) {
-      const a = this.buffer[0], s = t - r;
-      a.length <= s ? (n.set(a, r), r += a.length, this.buffer.shift()) : (n.set(a.subarray(0, s), r), this.buffer[0] = a.subarray(s), r += s);
+      const o = this.buffer[0], s = t - r;
+      o.length <= s ? (n.set(o, r), r += o.length, this.buffer.shift()) : (n.set(o.subarray(0, s), r), this.buffer[0] = o.subarray(s), r += s);
     }
     return n;
   }
@@ -75,23 +75,23 @@ function Tt(e) {
   if (e.length === 0) return new Float32Array(0);
   if (e.length === 1) return e[0];
   const t = e[0].length, n = new Float32Array(t), r = 1 / e.length;
-  for (let a = 0; a < t; a++) {
+  for (let o = 0; o < t; o++) {
     let s = 0;
-    for (const i of e) s += i[a];
-    n[a] = s * r;
+    for (const a of e) s += a[o];
+    n[o] = s * r;
   }
   return n;
 }
 function Pt(e, t) {
   if (t === 16e3) return e;
-  const n = t / 16e3, r = Math.round(e.length / n), a = new Float32Array(r);
+  const n = t / 16e3, r = Math.round(e.length / n), o = new Float32Array(r);
   for (let s = 0; s < r; s++) {
-    const i = s * n, o = Math.floor(i), c = Math.min(o + 1, e.length - 1), u = i - o;
-    a[s] = e[o] * (1 - u) + e[c] * u;
+    const a = s * n, i = Math.floor(a), l = Math.min(i + 1, e.length - 1), h = a - i;
+    o[s] = e[i] * (1 - h) + e[l] * h;
   }
-  return a;
+  return o;
 }
-const We = `function g(t) {
+const Ve = `function g(t) {
   if (!t)
     throw new Error("Assertion failed.");
 }
@@ -9390,11 +9390,11 @@ async function ms(t) {
 function Ge(t) {
   self.postMessage(t);
 }
-`, Le = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", We], { type: "text/javascript;charset=utf-8" });
+`, ze = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", Ve], { type: "text/javascript;charset=utf-8" });
 function Mt(e) {
   let t;
   try {
-    if (t = Le && (self.URL || self.webkitURL).createObjectURL(Le), !t) throw "";
+    if (t = ze && (self.URL || self.webkitURL).createObjectURL(ze), !t) throw "";
     const n = new Worker(t, {
       type: "module",
       name: e?.name
@@ -9404,7 +9404,7 @@ function Mt(e) {
     }), n;
   } catch {
     return new Worker(
-      "data:text/javascript;charset=utf-8," + encodeURIComponent(We),
+      "data:text/javascript;charset=utf-8," + encodeURIComponent(Ve),
       {
         type: "module",
         name: e?.name
@@ -9412,7 +9412,7 @@ function Mt(e) {
     );
   }
 }
-const He = `const G0 = {
+const We = `const G0 = {
   devices: ["webgpu"],
   quantizations: ["hybrid", "fp16", "q8", "fp32"],
   cacheId: (e) => e.repo,
@@ -37393,11 +37393,11 @@ var Nz = /* @__PURE__ */ Object.freeze({
   __proto__: null,
   createEngine: Oz
 });
-`, Be = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", He], { type: "text/javascript;charset=utf-8" });
-function Qe(e) {
+`, Le = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", We], { type: "text/javascript;charset=utf-8" });
+function He(e) {
   let t;
   try {
-    if (t = Be && (self.URL || self.webkitURL).createObjectURL(Be), !t) throw "";
+    if (t = Le && (self.URL || self.webkitURL).createObjectURL(Le), !t) throw "";
     const n = new Worker(t, {
       type: "module",
       name: e?.name
@@ -37407,7 +37407,7 @@ function Qe(e) {
     }), n;
   } catch {
     return new Worker(
-      "data:text/javascript;charset=utf-8," + encodeURIComponent(He),
+      "data:text/javascript;charset=utf-8," + encodeURIComponent(We),
       {
         type: "module",
         name: e?.name
@@ -37416,18 +37416,18 @@ function Qe(e) {
   }
 }
 let St = 0;
-function Xe() {
+function Qe() {
   return ++St;
 }
-class Ke {
+class Xe {
   decoderWorker;
   whisperWorker;
   callbacks;
   ownsWhisperWorker;
   terminated = !1;
-  runId = Xe();
+  runId = Qe();
   constructor(t, n = {}) {
-    this.callbacks = t, this.decoderWorker = new Mt(), this.whisperWorker = n.whisperWorker ?? new Qe(), this.ownsWhisperWorker = !n.whisperWorker, this.whisperWorker.onmessage = (r) => {
+    this.callbacks = t, this.decoderWorker = new Mt(), this.whisperWorker = n.whisperWorker ?? new He(), this.ownsWhisperWorker = !n.whisperWorker, this.whisperWorker.onmessage = (r) => {
       this.isOwnRun(r.data) && this.handleWhisperMessage(r.data);
     }, this.decoderWorker.onmessage = (r) => {
       this.handleDecoderMessage(r.data);
@@ -37444,23 +37444,23 @@ class Ke {
    * loading the model at the same time MediaBunny begins demuxing/decoding.
    * Chunks queued before the model is ready are processed in order once ready.
    */
-  async start(t, n = "whisper-tiny", r, a) {
-    const { port1: s, port2: i } = new MessageChannel(), o = typeof window < "u" && "AudioDecoder" in window;
-    o && this.decoderWorker.postMessage({ type: "port", port: s }, [s]), this.whisperWorker.postMessage({ type: "port", runId: this.runId, port: i }, [i]), this.whisperWorker.postMessage({ type: "init", runId: this.runId, model: n, language: r, quantization: a }), await this.waitForReady(), !this.terminated && (o ? this.decoderWorker.postMessage({ type: "init", file: t }) : (console.warn("[browser-whisper] WebCodecs not supported. Falling back to AudioContext for decoding."), this.decodeWithAudioContext(t, s)));
+  async start(t, n = "whisper-tiny", r, o) {
+    const { port1: s, port2: a } = new MessageChannel(), i = typeof window < "u" && "AudioDecoder" in window;
+    i && this.decoderWorker.postMessage({ type: "port", port: s }, [s]), this.whisperWorker.postMessage({ type: "port", runId: this.runId, port: a }, [a]), this.whisperWorker.postMessage({ type: "init", runId: this.runId, model: n, language: r, quantization: o }), await this.waitForReady(), !this.terminated && (i ? this.decoderWorker.postMessage({ type: "init", file: t }) : (console.warn("[browser-whisper] WebCodecs not supported. Falling back to AudioContext for decoding."), this.decodeWithAudioContext(t, s)));
   }
   /**
    * Start transcription from already-decoded mono 16-kHz PCM.
    * This bypasses media decoding and avoids padding short utterances to 30s.
    */
-  async startPCM(t, n = "whisper-tiny", r, a) {
-    const { port1: s, port2: i } = new MessageChannel();
-    if (this.whisperWorker.postMessage({ type: "port", runId: this.runId, port: i }, [i]), this.whisperWorker.postMessage({ type: "init", runId: this.runId, model: n, language: r, quantization: a }), await this.waitForReady(), this.terminated) return;
-    const o = t.slice();
+  async startPCM(t, n = "whisper-tiny", r, o) {
+    const { port1: s, port2: a } = new MessageChannel();
+    if (this.whisperWorker.postMessage({ type: "port", runId: this.runId, port: a }, [a]), this.whisperWorker.postMessage({ type: "init", runId: this.runId, model: n, language: r, quantization: o }), await this.waitForReady(), this.terminated) return;
+    const i = t.slice();
     s.postMessage({
-      samples: o,
+      samples: i,
       timestamp: 0,
       final: !0
-    }, [o.buffer]);
+    }, [i.buffer]);
   }
   /** Terminate both workers and clean up resources */
   terminate() {
@@ -37476,29 +37476,29 @@ class Ke {
   async decodeWithAudioContext(t, n) {
     try {
       this.callbacks.onProgress({ stage: "decoding", progress: 0 });
-      const r = await t.arrayBuffer(), a = window.AudioContext || window.webkitAudioContext, s = new a(), i = await s.decodeAudioData(r);
+      const r = await t.arrayBuffer(), o = window.AudioContext || window.webkitAudioContext, s = new o(), a = await s.decodeAudioData(r);
       this.callbacks.onProgress({ stage: "decoding", progress: 0.5 });
-      const o = i.numberOfChannels, c = [];
-      for (let m = 0; m < o; m++)
-        c.push(i.getChannelData(m));
-      const u = Tt(c), h = Pt(u, i.sampleRate);
-      let l = 0, d = null;
+      const i = a.numberOfChannels, l = [];
+      for (let m = 0; m < i; m++)
+        l.push(a.getChannelData(m));
+      const h = Tt(l), d = Pt(h, a.sampleRate);
+      let c = 0, u = null;
       n.onmessage = (m) => {
-        l = m.data, l < 3 && d && (d(), d = null);
+        c = m.data, c < 3 && u && (u(), u = null);
       };
-      const p = new vt((m) => {
+      const f = new vt((m) => {
         this.terminated || n.postMessage(m, [m.samples.buffer]);
-      }), E = 16e3 * 30;
-      for (let m = 0; m < h.length && !this.terminated; m += E) {
-        for (; l >= 3; )
+      }), y = 16e3 * 30;
+      for (let m = 0; m < d.length && !this.terminated; m += y) {
+        for (; c >= 3; )
           await new Promise((bt) => {
-            d = bt;
+            u = bt;
           });
         if (this.terminated) break;
-        const T = h.subarray(m, m + E);
-        p.push(T);
+        const yt = d.subarray(m, m + y);
+        f.push(yt);
       }
-      this.terminated || (p.flush(), this.callbacks.onProgress({ stage: "decoding", progress: 1 })), await s.close();
+      this.terminated || (f.flush(), this.callbacks.onProgress({ stage: "decoding", progress: 1 })), await s.close();
     } catch (r) {
       console.error("[browser-whisper] AudioContext fallback failed:", r), this.callbacks.onError(`Decoder fallback error: ${r instanceof Error ? r.message : String(r)}`), this.terminate();
     }
@@ -37538,8 +37538,8 @@ class Ke {
   waitForReady() {
     return new Promise((t, n) => {
       const r = this.whisperWorker.onmessage;
-      this.whisperWorker.onmessage = (a) => {
-        this.isOwnRun(a.data) && (a.data.type === "ready" ? (this.whisperWorker.onmessage = r, t()) : a.data.type === "error" ? (this.whisperWorker.onmessage = r, n(xt(a.data))) : this.handleWhisperMessage(a.data));
+      this.whisperWorker.onmessage = (o) => {
+        this.isOwnRun(o.data) && (o.data.type === "ready" ? (this.whisperWorker.onmessage = r, t()) : o.data.type === "error" ? (this.whisperWorker.onmessage = r, n(xt(o.data))) : this.handleWhisperMessage(o.data));
       };
     });
   }
@@ -37557,31 +37557,31 @@ const Ct = {
 }, Et = {
   transformers: At,
   parakeet: Ct
-}, k = { encoder_model: "fp32", decoder_model_merged: "q4" }, I = { timestamps: !0, wordTimestamps: !1 }, $ = { timestamps: !0, wordTimestamps: !0 }, pe = { timestamps: !1, wordTimestamps: !1 }, x = !0, ne = !1;
-function y(e, t, n, r) {
+}, x = { encoder_model: "fp32", decoder_model_merged: "q4" }, E = { timestamps: !0, wordTimestamps: !1 }, j = { timestamps: !0, wordTimestamps: !0 }, he = { timestamps: !1, wordTimestamps: !1 }, v = !0, te = !1;
+function b(e, t, n, r) {
   return { engine: "transformers", capabilities: { ...n, language: r }, engineConfig: { hfId: e, hybridDtype: t } };
 }
 const It = {
-  "whisper-tiny": y("onnx-community/whisper-tiny", k, I, x),
-  "whisper-base": y("onnx-community/whisper-base", k, I, x),
-  "whisper-small": y("onnx-community/whisper-small", k, I, x),
-  "whisper-tiny_timestamped": y("onnx-community/whisper-tiny_timestamped", k, $, x),
-  "whisper-base_timestamped": y("onnx-community/whisper-base_timestamped", k, $, x),
-  "whisper-small_timestamped": y("onnx-community/whisper-small_timestamped", k, $, x),
-  "whisper-large-v3-turbo": y("onnx-community/whisper-large-v3-turbo", k, I, x),
-  "whisper-large-v3-turbo_timestamped": y("onnx-community/whisper-large-v3-turbo_timestamped", k, $, x),
-  "lite-whisper-large-v3-turbo-fast": y("onnx-community/lite-whisper-large-v3-turbo-fast-ONNX", k, I, x),
-  "lite-whisper-large-v3-turbo": y("onnx-community/lite-whisper-large-v3-turbo-ONNX", k, I, x),
-  "lite-whisper-large-v3-turbo-acc": y("onnx-community/lite-whisper-large-v3-turbo-acc-ONNX", k, I, x),
-  "moonshine-tiny": y("onnx-community/moonshine-tiny-ONNX", "q4", pe, ne),
-  "moonshine-base": y("onnx-community/moonshine-base-ONNX", "q4", pe, ne),
+  "whisper-tiny": b("onnx-community/whisper-tiny", x, E, v),
+  "whisper-base": b("onnx-community/whisper-base", x, E, v),
+  "whisper-small": b("onnx-community/whisper-small", x, E, v),
+  "whisper-tiny_timestamped": b("onnx-community/whisper-tiny_timestamped", x, j, v),
+  "whisper-base_timestamped": b("onnx-community/whisper-base_timestamped", x, j, v),
+  "whisper-small_timestamped": b("onnx-community/whisper-small_timestamped", x, j, v),
+  "whisper-large-v3-turbo": b("onnx-community/whisper-large-v3-turbo", x, E, v),
+  "whisper-large-v3-turbo_timestamped": b("onnx-community/whisper-large-v3-turbo_timestamped", x, j, v),
+  "lite-whisper-large-v3-turbo-fast": b("onnx-community/lite-whisper-large-v3-turbo-fast-ONNX", x, E, v),
+  "lite-whisper-large-v3-turbo": b("onnx-community/lite-whisper-large-v3-turbo-ONNX", x, E, v),
+  "lite-whisper-large-v3-turbo-acc": b("onnx-community/lite-whisper-large-v3-turbo-acc-ONNX", x, E, v),
+  "moonshine-tiny": b("onnx-community/moonshine-tiny-ONNX", "q4", he, te),
+  "moonshine-base": b("onnx-community/moonshine-base-ONNX", "q4", he, te),
   // Text only: the CTC pipeline ignores timestamps/chunking, so it relies on our 30 s chunker.
   // q8 because q4 and fp16 returned empty text for most inputs; fp32 is 2.4 GB external data.
-  "parakeet-ctc-0.6b": y("onnx-community/parakeet-ctc-0.6b-ONNX", "q8", pe, ne),
-  "distil-whisper-small": y("onnx-community/distil-small.en", k, I, ne),
+  "parakeet-ctc-0.6b": b("onnx-community/parakeet-ctc-0.6b-ONNX", "q8", he, te),
+  "distil-whisper-small": b("onnx-community/distil-small.en", x, E, te),
   // WebGPU only. 'hybrid' uses the fp16 encoder: fp32 needs 2.4 GB of external data, which
   // fails with "Array buffer allocation failed" in browsers.
-  "parakeet-tdt-0.6b-v3": { engine: "parakeet", capabilities: { ...$, language: !1 }, engineConfig: { repo: "ysdede/parakeet-tdt-0.6b-v3-onnx", hybridEncoder: "fp16" } }
+  "parakeet-tdt-0.6b-v3": { engine: "parakeet", capabilities: { ...j, language: !1 }, engineConfig: { repo: "ysdede/parakeet-tdt-0.6b-v3-onnx", hybridEncoder: "fp16" } }
 };
 function Ft(e) {
   const t = Et[e.engine];
@@ -37596,38 +37596,38 @@ function Ft(e) {
     supportsLanguage: e.capabilities.language
   };
 }
-const De = Object.fromEntries(
+const Be = Object.fromEntries(
   Object.entries(It).map(([e, t]) => [e, Ft(t)])
-), Ye = "browser-whisper-transformers-cache";
+), Ke = "browser-whisper-transformers-cache";
 async function Ot(e) {
-  const t = e.rootName ?? Ye;
-  if (et()) {
+  const t = e.rootName ?? Ke;
+  if (Ze()) {
     const n = await navigator.storage.getDirectory();
-    await ye(n, t, { recursive: !0 });
+    await we(n, t, { recursive: !0 });
   }
-  await Je(e.legacyCacheName, e.modelIds ?? []);
+  await Ye(e.legacyCacheName, e.modelIds ?? []);
 }
 async function zt(e) {
-  const t = e.rootName ?? Ye;
-  if (et()) {
-    const n = await navigator.storage.getDirectory(), r = await me(n, t);
+  const t = e.rootName ?? Ke;
+  if (Ze()) {
+    const n = await navigator.storage.getDirectory(), r = await pe(n, t);
     if (r) {
-      const a = await me(r, "files"), s = await me(r, "metadata");
-      a && s && await Lt(s, a, e.modelId);
+      const o = await pe(r, "files"), s = await pe(r, "metadata");
+      o && s && await Lt(s, o, e.modelId);
     }
   }
-  await Je(e.legacyCacheName, e.modelId);
+  await Ye(e.legacyCacheName, e.modelId);
 }
-async function Je(e, t) {
+async function Ye(e, t) {
   if (!("caches" in globalThis)) return;
   const n = Array.isArray(t) ? t : [t];
   if (n.length === 0) return;
-  const r = await caches.open(e), a = await r.keys();
+  const r = await caches.open(e), o = await r.keys();
   await Promise.all(
-    a.filter((s) => n.some((i) => Ze(s.url, i))).map((s) => r.delete(s))
+    o.filter((s) => n.some((a) => Je(s.url, a))).map((s) => r.delete(s))
   );
 }
-async function me(e, t) {
+async function pe(e, t) {
   try {
     return await e.getDirectoryHandle(t);
   } catch (n) {
@@ -37636,13 +37636,13 @@ async function me(e, t) {
   }
 }
 async function Lt(e, t, n) {
-  for await (const [r, a] of Bt(e)) {
-    if (a.kind !== "file" || !r.endsWith(".json")) continue;
-    const s = await a.getFile(), i = JSON.parse(await s.text());
-    Ze(i.url, n) && (await ye(t, i.fileName), await ye(e, r));
+  for await (const [r, o] of Bt(e)) {
+    if (o.kind !== "file" || !r.endsWith(".json")) continue;
+    const s = await o.getFile(), a = JSON.parse(await s.text());
+    Je(a.url, n) && (await we(t, a.fileName), await we(e, r));
   }
 }
-async function ye(e, t, n) {
+async function we(e, t, n) {
   try {
     await e.removeEntry(t, n);
   } catch (r) {
@@ -37653,14 +37653,14 @@ async function ye(e, t, n) {
 async function* Bt(e) {
   yield* e.entries();
 }
-function Ze(e, t) {
+function Je(e, t) {
   const n = t.split("/").map(encodeURIComponent).join("/"), r = encodeURIComponent(t);
   return e.includes(`/${t}/`) || e.includes(`/${n}/`) || e.includes(`/${r}/`);
 }
-function et() {
+function Ze() {
   return typeof navigator < "u" && typeof navigator.storage?.getDirectory == "function";
 }
-const Re = "transformers-cache";
+const De = "transformers-cache";
 class Dt {
   defaultOptions;
   whisperWorker = null;
@@ -37719,15 +37719,15 @@ class Dt {
   /** Deletes all browser-whisper model files from OPFS and the legacy browser cache. */
   static async clearCache() {
     await Ot({
-      legacyCacheName: Re,
-      modelIds: Object.values(De).map((t) => t.hfId)
+      legacyCacheName: De,
+      modelIds: Object.values(Be).map((t) => t.hfId)
     });
   }
   /** Deletes cached files for one model from OPFS and the legacy browser cache. */
   static async deleteModel(t) {
     await zt({
-      legacyCacheName: Re,
-      modelId: De[t].hfId
+      legacyCacheName: De,
+      modelId: Be[t].hfId
     });
   }
   /**
@@ -37738,40 +37738,40 @@ class Dt {
     this.whisperWorker?.terminate(), this.whisperWorker = null;
   }
   getWhisperWorker() {
-    return this.whisperWorker || (this.whisperWorker = new Qe()), this.whisperWorker;
+    return this.whisperWorker || (this.whisperWorker = new He()), this.whisperWorker;
   }
-  loadModel(t, n, r, a) {
-    if (a?.aborted)
-      return Promise.reject(Ne(a.reason));
-    const s = this.getWhisperWorker(), i = Xe();
-    return new Promise((o, c) => {
-      let u = !1;
-      const h = () => {
-        u = !0, a?.removeEventListener("abort", l);
-      }, l = () => {
-        u || (h(), this.dispose(), c(Ne(a?.reason)));
+  loadModel(t, n, r, o) {
+    if (o?.aborted)
+      return Promise.reject(Re(o.reason));
+    const s = this.getWhisperWorker(), a = Qe();
+    return new Promise((i, l) => {
+      let h = !1;
+      const d = () => {
+        h = !0, o?.removeEventListener("abort", c);
+      }, c = () => {
+        h || (d(), this.dispose(), l(Re(o?.reason)));
       };
-      a?.addEventListener("abort", l, { once: !0 }), s.onmessage = (d) => {
-        if (u) return;
-        const p = d.data;
-        if (!(p.runId !== void 0 && p.runId !== i)) {
-          if (p.type === "ready") {
-            h(), o();
+      o?.addEventListener("abort", c, { once: !0 }), s.onmessage = (u) => {
+        if (h) return;
+        const f = u.data;
+        if (!(f.runId !== void 0 && f.runId !== a)) {
+          if (f.type === "ready") {
+            d(), i();
             return;
           }
-          if (p.type === "progress") {
-            r?.(p.event);
+          if (f.type === "progress") {
+            r?.(f.event);
             return;
           }
-          p.type === "error" && (h(), c(new F(p.message)));
+          f.type === "error" && (d(), l(new I(f.message)));
         }
-      }, s.onerror = (d) => {
-        u || (h(), c(new F(d.message ?? "ASR worker failed.")));
-      }, s.postMessage({ type: "init", runId: i, model: t, quantization: n });
+      }, s.onerror = (u) => {
+        h || (d(), l(new I(u.message ?? "ASR worker failed.")));
+      }, s.postMessage({ type: "init", runId: a, model: t, quantization: n });
     });
   }
 }
-function Ne(e) {
+function Re(e) {
   if (e instanceof Error) return e;
   if (typeof DOMException < "u")
     return new DOMException(
@@ -37839,7 +37839,7 @@ class Rt {
   // ---------------------------------------------------------------------------
   async startBridge() {
     const { options: t } = this;
-    this.bridge = new Ke(
+    this.bridge = new Xe(
       {
         onSegment: (n) => {
           this.queue.push(n), t.onSegment?.(n), this.wakeUp();
@@ -37851,7 +37851,7 @@ class Rt {
           this.doneFlag = !0, this.wakeUp();
         },
         onError: (n) => {
-          console.error("[browser-whisper] Fatal pipeline error:", n), this.error = new F(n), this.wakeUp();
+          console.error("[browser-whisper] Fatal pipeline error:", n), this.error = new I(n), this.wakeUp();
         }
       },
       { whisperWorker: this.whisperWorker }
@@ -37864,7 +37864,7 @@ class Rt {
         t.quantization
       );
     } catch (n) {
-      console.error("[browser-whisper] Initialization error:", n), this.error = n instanceof Error ? n : new F(String(n)), this.wakeUp();
+      console.error("[browser-whisper] Initialization error:", n), this.error = n instanceof Error ? n : new I(String(n)), this.wakeUp();
     }
   }
   /** Resolve the pending Promise inside the async iterator */
@@ -37909,7 +37909,7 @@ class Nt {
   }
   async startBridge() {
     const { options: t } = this;
-    this.bridge = new Ke(
+    this.bridge = new Xe(
       {
         onSegment: (n) => {
           this.queue.push(n), t.onSegment?.(n), this.wakeUp();
@@ -37921,7 +37921,7 @@ class Nt {
           this.doneFlag = !0, this.wakeUp();
         },
         onError: (n) => {
-          console.error("[browser-whisper] Fatal PCM pipeline error:", n), this.error = new F(n), this.wakeUp();
+          console.error("[browser-whisper] Fatal PCM pipeline error:", n), this.error = new I(n), this.wakeUp();
         }
       },
       { whisperWorker: this.whisperWorker }
@@ -37934,7 +37934,7 @@ class Nt {
         t.quantization
       );
     } catch (n) {
-      console.error("[browser-whisper] PCM initialization error:", n), this.error = n instanceof Error ? n : new F(String(n)), this.wakeUp();
+      console.error("[browser-whisper] PCM initialization error:", n), this.error = n instanceof Error ? n : new I(String(n)), this.wakeUp();
     }
   }
   wakeUp() {
@@ -37966,71 +37966,71 @@ const Ut = [
   "venus in her highest octave",
   "the softening of the karmic knot",
   "your erotic field carries memory, intention, ancestral echoes, and creative power"
-], qt = "https://api.are.na/v3/channels/notes-on-are-na-about-desire/contents", X = "whisper-tiny", tt = "about 120 MB", jt = "1.22.0", $t = "0.0.30", de = document.querySelector("#home-view"), Gt = document.querySelector("#home-collection");
+], qt = "https://api.are.na/v3/channels/notes-on-are-na-about-desire/contents", Q = "whisper-tiny", et = "about 120 MB", jt = "1.22.0", $t = "0.0.30", ue = document.querySelector("#home-view"), Gt = document.querySelector("#home-collection");
 document.querySelector(".welcome h1");
-const Vt = document.querySelector("#archive-view"), Wt = document.querySelector("#about-view"), Ht = document.querySelector("#consent-view"), nt = document.querySelector("#site-footer"), G = document.querySelector("#archive"), re = document.querySelector("#paths-field"), be = document.querySelector("#theme-toggle"), B = document.querySelector("#note-detail-dialog"), fe = document.querySelector("#note-detail-image"), Qt = document.querySelector("#note-detail-text"), Xt = document.querySelector("#note-detail-location"), Kt = document.querySelector("#note-detail-date"), L = document.querySelector("#note-detail-audio"), ke = document.querySelector("#globe-mode"), Yt = document.querySelector("#grid-mode"), rt = document.querySelector("#paths-mode"), Jt = document.querySelector("#archive-count"), q = document.querySelector("#globe"), st = document.querySelector("#path-particles"), V = st.getContext("2d"), at = document.querySelector("#share-particles"), W = at.getContext("2d"), Ue = document.querySelector("#connection-note"), Ie = document.querySelector("#share-dialog"), qe = document.querySelector("#record-status"), f = document.querySelector("#transcript"), v = document.querySelector("#share-message"), C = document.querySelector("#record-start"), S = document.querySelector("#record-stop"), Zt = document.querySelector("#record-clear"), A = document.querySelector("#publish"), ot = document.querySelector("#note-location"), en = document.querySelector("#note-date"), H = document.querySelector("#note-image"), ie = document.querySelector("#image-preview"), se = document.querySelector("#image-name"), Fe = document.querySelector("#remove-image");
-let K = "";
-const tn = document.querySelector("#consent-step-label"), nn = document.querySelector("#consent-heading"), rn = document.querySelector("#consent-copy"), sn = document.querySelector("#consent-fields"), an = document.querySelector("#consent-options"), je = document.querySelector("#consent-option-list"), Q = document.querySelector("#consent-continue"), it = document.querySelector("#consent-share");
-let _ = 1, j = { name: "", email: "", participation: "", royalty: "" }, P = [], O = [], $e = !1;
-const ae = /* @__PURE__ */ new Set();
-let ge = 0, le = 0, U = 1, xe = 1, Ge = window.scrollY;
-const ce = location.pathname.toLowerCase().endsWith("/cruise.html") ? "grid" : location.pathname.toLowerCase().endsWith("/wander.html") ? "paths" : "", Ve = new URLSearchParams(location.search).get("mode");
-let Y = location.hash === "#about" ? "about-view" : ce || location.hash === "#archive" ? "archive-view" : "home-view", Oe = ln(), D, lt = !1, b = !1, R = !1, J = !1, oe = 0, Z = 0, _e = !1, on = 0;
-const ue = [], we = window.SpeechRecognition || window.webkitSpeechRecognition;
-let g, ve = "", ct = ce || (["globe", "grid", "paths"].includes(Ve) ? Ve : "grid");
-f.value = sessionStorage.getItem("shared-desires-note-draft") || "";
-A.disabled = !f.value.trim();
+const Vt = document.querySelector("#archive-view"), Wt = document.querySelector("#about-view"), Ht = document.querySelector("#consent-view"), tt = document.querySelector("#site-footer"), $ = document.querySelector("#archive"), ne = document.querySelector("#paths-field"), ye = document.querySelector("#theme-toggle"), L = document.querySelector("#note-detail-dialog"), me = document.querySelector("#note-detail-image"), Qt = document.querySelector("#note-detail-text"), Xt = document.querySelector("#note-detail-location"), Kt = document.querySelector("#note-detail-date"), z = document.querySelector("#note-detail-audio"), be = document.querySelector("#globe-mode"), Yt = document.querySelector("#grid-mode"), nt = document.querySelector("#paths-mode"), Jt = document.querySelector("#archive-count"), U = document.querySelector("#globe"), rt = document.querySelector("#path-particles"), G = rt.getContext("2d"), st = document.querySelector("#share-particles"), V = st.getContext("2d"), Ne = document.querySelector("#connection-note"), Ee = document.querySelector("#share-dialog"), Ue = document.querySelector("#record-status"), p = document.querySelector("#transcript"), T = document.querySelector("#share-message"), C = document.querySelector("#record-start"), S = document.querySelector("#record-stop"), Zt = document.querySelector("#record-clear"), A = document.querySelector("#publish"), at = document.querySelector("#note-location"), en = document.querySelector("#note-date"), W = document.querySelector("#note-image"), oe = document.querySelector("#image-preview"), re = document.querySelector("#image-name"), Ie = document.querySelector("#remove-image");
+let X = "";
+const tn = document.querySelector("#consent-step-label"), nn = document.querySelector("#consent-heading"), rn = document.querySelector("#consent-copy"), sn = document.querySelector("#consent-fields"), an = document.querySelector("#consent-options"), qe = document.querySelector("#consent-option-list"), H = document.querySelector("#consent-continue"), ot = document.querySelector("#consent-share");
+let _ = 1, q = { name: "", email: "", participation: "", royalty: "" }, P = [], F = [], je = !1;
+const se = /* @__PURE__ */ new Set();
+let fe = 0, ie = 0, N = 1, ke = 1, $e = window.scrollY;
+const le = location.pathname.toLowerCase().endsWith("/cruise.html") ? "grid" : location.pathname.toLowerCase().endsWith("/wander.html") ? "paths" : "", Ge = new URLSearchParams(location.search).get("mode");
+let K = location.hash === "#about" ? "about-view" : le || location.hash === "#archive" ? "archive-view" : "home-view", Fe = ln(), B, it = !1, k = !1, D = !1, Y = !1, ae = 0, J = 0, ge = !1, on = 0;
+const ce = [], _e = window.SpeechRecognition || window.webkitSpeechRecognition;
+let g, xe = "", lt = le || (["globe", "grid", "paths"].includes(Ge) ? Ge : "grid");
+p.value = sessionStorage.getItem("shared-desires-note-draft") || "";
+A.disabled = !p.value.trim();
 function ln() {
-  return new Dt({ model: X, quantization: "hybrid" });
+  return new Dt({ model: Q, quantization: "hybrid" });
 }
 function w(e, t = !1) {
-  qe.textContent = e, qe.classList.toggle("is-recording", t);
+  Ue.textContent = e, Ue.classList.toggle("is-recording", t);
 }
-function z(e) {
+function O(e) {
   return e.text || e.content?.plain || e.content?.markdown || e.title || "";
 }
 function M(e) {
   const t = e.image;
   return [e.imageUrl, t?.large?.url, t?.large?.src, t?.medium?.url, t?.medium?.src, t?.small?.url, t?.small?.src, t?.square?.url, t?.square?.src, t?.display?.url, t?.display?.src, t?.original?.url, t?.original?.src, t?.src, t?.url, t, e.src, e.cover_url, e.thumbnail?.url, e.thumbnail, e.preview_image?.url, e.preview_image, e.metadata?.image_url].find((r) => typeof r == "string" && (/^https:\/\//i.test(r) || r.startsWith("data:image/"))) || "";
 }
-function ut(e) {
+function ct(e) {
   const t = /\.(mp3|wav|ogg|m4a|aac|webm)(?:$|[?#])/i, n = [e.audioUrl, e.audio, e.audio_file, e.attachment, e.file, ...Array.isArray(e.attachments) ? e.attachments : []];
   for (const r of n) {
-    const a = typeof r == "string" ? r : r?.url || r?.src || r?.download_url;
-    if (typeof a != "string" || !/^https:\/\//i.test(a) && !/^data:audio\//i.test(a)) continue;
+    const o = typeof r == "string" ? r : r?.url || r?.src || r?.download_url;
+    if (typeof o != "string" || !/^https:\/\//i.test(o) && !/^data:audio\//i.test(o)) continue;
     const s = typeof r == "object" && (r.mime_type || r.content_type || r.type) || "";
-    if (r === e.audioUrl || r === e.audio || /^audio\//i.test(s) || /^audio$/i.test(s) || t.test(a) || /^data:audio\//i.test(a)) return a;
+    if (r === e.audioUrl || r === e.audio || /^audio\//i.test(s) || /^audio$/i.test(s) || t.test(o) || /^data:audio\//i.test(o)) return o;
   }
   return "";
 }
 function cn(e) {
-  Qt.textContent = z(e).trim(), Xt.textContent = Pe(e), Kt.textContent = Me(e);
+  Qt.textContent = O(e).trim(), Xt.textContent = Te(e), Kt.textContent = Pe(e);
   const t = M(e);
-  B.classList.toggle("has-image", !!t), fe.hidden = !t, t ? fe.src = t : fe.removeAttribute("src");
-  const n = ut(e);
-  L.pause(), L.hidden = !n, L.removeAttribute("src"), n && (L.src = n, L.load()), B.showModal();
+  L.classList.toggle("has-image", !!t), me.hidden = !t, t ? me.src = t : me.removeAttribute("src");
+  const n = ct(e);
+  z.pause(), z.hidden = !n, z.removeAttribute("src"), n && (z.src = n, z.load()), L.showModal();
 }
-function Te(e) {
-  document.documentElement.classList.toggle("night-mode", e), document.body.classList.toggle("night-mode", e), be.setAttribute("aria-pressed", String(e)), be.textContent = e ? "Day" : "Night", document.querySelector('meta[name="theme-color"]').content = e ? "#55499E" : "#F6F6F5";
+function ve(e) {
+  document.documentElement.classList.toggle("night-mode", e), document.body.classList.toggle("night-mode", e), ye.setAttribute("aria-pressed", String(e)), ye.textContent = e ? "Day" : "Night", document.querySelector('meta[name="theme-color"]').content = e ? "#55499E" : "#F6F6F5";
   try {
     localStorage.setItem("undress-your-desire-theme", e ? "night" : "day");
   } catch {
   }
 }
-function Pe(e) {
+function Te(e) {
   const t = e.location || e.metadata?.location || e.metadata?.place || e.user?.location, n = e.city || e.metadata?.city || t?.city || e.user?.city, r = e.country || e.metadata?.country || t?.country || e.user?.country;
   return typeof n == "string" && n.trim() && typeof r == "string" && r.trim() ? `${n.trim()}, ${r.trim()}` : typeof t == "string" && t.includes(",") ? t.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 2).join(", ") : e.source === "are.na" || typeof e.id == "number" ? "Location not recorded" : "Providence, USA";
 }
-function Me(e) {
+function Pe(e) {
   if (typeof e.dateLabel == "string" && e.dateLabel) return e.dateLabel;
   const t = e.createdAt || e.created_at || e.metadata?.created_at;
   if (!t) return "Date not recorded";
   const n = new Date(t);
   if (Number.isNaN(n.getTime())) return "Date not recorded";
-  const r = String(n.getUTCDate()).padStart(2, "0"), a = String(n.getUTCMonth() + 1).padStart(2, "0"), s = String(n.getUTCFullYear()).slice(-2);
-  return `${r}.${a}.${s}`;
+  const r = String(n.getUTCDate()).padStart(2, "0"), o = String(n.getUTCMonth() + 1).padStart(2, "0"), s = String(n.getUTCFullYear()).slice(-2);
+  return `${r}.${o}.${s}`;
 }
-function Se() {
+function Me() {
   try {
     const e = JSON.parse(localStorage.getItem("shared-desires-website-notes") || "[]");
     return Array.isArray(e) ? e.filter((t) => typeof t.text == "string" && t.text.trim()) : [];
@@ -38038,70 +38038,70 @@ function Se() {
     return [];
   }
 }
-function Ce(e) {
-  O = e.filter((o) => z(o).trim() || M(o));
-  const t = O.filter((o) => M(o));
-  P = O.filter((o) => z(o).trim());
-  for (let o = P.length - 1; o > 0; o -= 1) {
-    const c = Math.floor(Math.random() * (o + 1));
-    [P[o], P[c]] = [P[c], P[o]];
+function Se(e) {
+  F = e.filter((a) => O(a).trim() || M(a));
+  const t = F.filter((a) => M(a));
+  P = F.filter((a) => O(a).trim());
+  for (let a = P.length - 1; a > 0; a -= 1) {
+    const i = Math.floor(Math.random() * (a + 1));
+    [P[a], P[i]] = [P[i], P[a]];
   }
-  if (Gt.replaceChildren(...P.map((o) => {
-    const c = document.createElement("span");
-    return c.textContent = z(o).trim(), c;
-  })), G.replaceChildren(), re.replaceChildren(), q.replaceChildren(), !O.length) {
-    const o = document.createElement("p");
-    o.className = "empty-state", o.textContent = "The archive is waiting for its first line.", G.append(o);
+  if (Gt.replaceChildren(...P.map((a) => {
+    const i = document.createElement("span");
+    return i.textContent = O(a).trim(), i;
+  })), $.replaceChildren(), ne.replaceChildren(), U.replaceChildren(), !F.length) {
+    const a = document.createElement("p");
+    a.className = "empty-state", a.textContent = "The archive is waiting for its first line.", $.append(a);
   }
-  P.length || (re.textContent = "The archive is waiting for its first line.");
+  P.length || (ne.textContent = "The archive is waiting for its first line.");
   const n = [...P];
-  for (let o = n.length - 1; o > 0; o -= 1) {
-    const c = Math.floor(Math.random() * (o + 1));
-    [n[o], n[c]] = [n[c], n[o]];
+  for (let a = n.length - 1; a > 0; a -= 1) {
+    const i = Math.floor(Math.random() * (a + 1));
+    [n[a], n[i]] = [n[i], n[a]];
   }
-  const r = Math.max(36, n.length * 1.6), a = [];
-  if (P.forEach((o, c) => {
-    const u = z(o).trim(), h = document.createElement("article");
-    if (h.className = "desire-card", u) {
-      const T = document.createElement("span");
-      T.textContent = u, h.append(T);
+  const r = Math.max(36, n.length * 1.6), o = [];
+  if (P.forEach((a, i) => {
+    const l = O(a).trim(), h = document.createElement("article");
+    if (h.className = "desire-card", l) {
+      const m = document.createElement("span");
+      m.textContent = l, h.append(m);
     }
-    const l = M(o);
-    if (l) {
-      const T = document.createElement("img");
-      T.className = "desire-image", T.src = l, T.alt = "Image shared with this desire", T.loading = "lazy", h.append(T);
+    const d = M(a);
+    if (d) {
+      const m = document.createElement("img");
+      m.className = "desire-image", m.src = d, m.alt = "Image shared with this desire", m.loading = "lazy", h.append(m);
     }
-    const d = document.createElement("span");
-    d.className = "card-meta", d.textContent = `${Pe(o)} · ${Me(o)}`, h.append(d), G.append(h);
-    const p = n[c], E = z(p).trim(), m = document.createElement("button");
-    m.type = "button", m.className = "path-note", m.textContent = E, m.setAttribute("aria-label", `Open note: ${E}`), m.addEventListener("click", () => cn(p)), m.dataset.pathNote = "true", m.style.setProperty("--cruise-duration", `${r}s`), re.append(m), a.push(m);
-  }), O.filter((o) => !z(o).trim() && M(o)).forEach((o) => {
-    const c = document.createElement("article");
-    c.className = "desire-card";
-    const u = document.createElement("img");
-    u.className = "desire-image", u.src = M(o), u.alt = "Image shared in the desire collection", u.loading = "eager", c.append(u);
+    const c = document.createElement("span");
+    c.className = "card-meta", c.textContent = `${Te(a)} · ${Pe(a)}`, h.append(c), $.append(h);
+    const u = n[i], f = O(u).trim(), y = document.createElement("button");
+    y.type = "button", y.className = "path-note", y.textContent = f, y.setAttribute("aria-label", `Open note: ${f}`), y.addEventListener("click", () => cn(u)), y.dataset.pathNote = "true", y.style.setProperty("--cruise-duration", `${r}s`), ne.append(y), o.push(y);
+  }), F.filter((a) => !O(a).trim() && M(a)).forEach((a) => {
+    const i = document.createElement("article");
+    i.className = "desire-card";
+    const l = document.createElement("img");
+    l.className = "desire-image", l.src = M(a), l.alt = "Image shared in the desire collection", l.loading = "eager", i.append(l);
     const h = document.createElement("span");
-    h.className = "card-meta", h.textContent = `${Pe(o)} · ${Me(o)}`, c.append(h), G.append(c);
-  }), a.length) {
-    const c = a.map((l) => l.offsetHeight), u = c.reduce((l, d) => l + d + 20, 0);
+    h.className = "card-meta", h.textContent = `${Te(a)} · ${Pe(a)}`, i.append(h), $.append(i);
+  }), o.length) {
+    const i = o.map((d) => d.offsetHeight), l = i.reduce((d, c) => d + c + 20, 0);
     let h = 0;
-    a.forEach((l, d) => {
-      l.style.setProperty("--cruise-top", `${-u / 2}px`), l.style.setProperty("--cruise-quarter-top", `${-u / 4}px`), l.style.setProperty("--cruise-quarter-bottom", `${u / 4}px`), l.style.setProperty("--cruise-bottom", `${u / 2}px`), l.style.setProperty("--cruise-delay", `${-(h / u) * r}s`), h += c[d] + 20;
+    o.forEach((d, c) => {
+      d.style.setProperty("--cruise-top", `${-l / 2}px`), d.style.setProperty("--cruise-quarter-top", `${-l / 4}px`), d.style.setProperty("--cruise-quarter-bottom", `${l / 4}px`), d.style.setProperty("--cruise-bottom", `${l / 2}px`), d.style.setProperty("--cruise-delay", `${-(h / l) * r}s`), h += i[c] + 20;
     });
   }
-  const s = t.slice(0, 6), i = s.length;
-  q.style.setProperty("--pix-scroll-angle", "0deg"), s.forEach((o, c) => {
-    const u = document.createElement("span");
-    u.className = "globe-note globe-image";
-    const h = i === 1 ? 0 : 1 - 2 * c / (i - 1), l = Math.asin(h) * 180 / Math.PI, d = c * 137.508;
-    u.style.setProperty("--pix-latitude", `${l}deg`), u.style.setProperty("--pix-longitude", `${d}deg`), u.style.setProperty("--pix-depth", String(0.45 + c % 4 * 0.15));
-    const p = document.createElement("img");
-    p.src = M(o), p.alt = "Image shared in the desire collection", p.loading = "lazy", u.append(p), q.append(u);
-  }), Jt.textContent = O.length, G.setAttribute("aria-busy", "false"), ee();
+  const s = t.length ? 6 : 0;
+  U.style.setProperty("--pix-scroll-angle", "0deg"), Array.from({ length: s }, (a, i) => t[i % t.length]).forEach((a, i) => {
+    const l = document.createElement("span");
+    l.className = "globe-note globe-image";
+    const h = s === 1 ? 0 : 1 - 2 * i / (s - 1), d = Math.asin(h) * 180 / Math.PI, c = i * 137.508;
+    l.style.setProperty("--pix-latitude", `${d}deg`), l.style.setProperty("--pix-longitude", `${c}deg`), l.style.setProperty("--pix-depth", String(0.45 + i % 4 * 0.15));
+    const u = document.createElement("img");
+    u.src = M(a), u.alt = "Image shared in the desire collection", u.loading = "lazy", l.append(u), U.append(l);
+  }), Jt.textContent = F.length, $.setAttribute("aria-busy", "false"), Z();
 }
-async function dt() {
-  if (!$e) {
-    $e = !0;
+async function ut() {
+  if (!je) {
+    je = !0;
     try {
       const e = [];
       let t = 1;
@@ -38110,24 +38110,24 @@ async function dt() {
         n.searchParams.set("per", "100"), n.searchParams.set("page", String(t));
         const r = await fetch(n);
         if (!r.ok) throw new Error(`Are.na returned ${r.status}`);
-        const a = await r.json();
-        for (const s of a.data || []) {
+        const o = await r.json();
+        for (const s of o.data || []) {
           if (s.type === "Image") {
-            const o = M(s);
-            o && e.push({ id: s.id, imageUrl: o, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, source: "are.na" });
+            const i = M(s);
+            i && e.push({ id: s.id, imageUrl: i, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, source: "are.na" });
             continue;
           }
           if (s.type !== "Text") {
-            const o = M(s);
-            o && e.push({ id: s.id, imageUrl: o, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, source: "are.na" });
+            const i = M(s);
+            i && e.push({ id: s.id, imageUrl: i, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, source: "are.na" });
             continue;
           }
-          const i = s.content?.plain || s.content?.markdown || "";
-          i.trim() && e.push({ id: s.id, text: i, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, imageUrl: M(s), audioUrl: ut(s), attachments: s.attachments, attachment: s.attachment, file: s.file, source: "are.na" });
+          const a = s.content?.plain || s.content?.markdown || "";
+          a.trim() && e.push({ id: s.id, text: a, author: s.user?.name || "notes on desire", user: s.user, createdAt: s.created_at, location: s.location || s.metadata?.location || s.metadata?.place || s.user?.location, city: s.city || s.metadata?.city || s.user?.city, country: s.country || s.metadata?.country || s.user?.country, metadata: s.metadata, imageUrl: M(s), audioUrl: ct(s), attachments: s.attachments, attachment: s.attachment, file: s.file, source: "are.na" });
         }
-        t = a.meta?.next_page || null;
+        t = o.meta?.next_page || null;
       }
-      Ce([...Se(), ...e]), Ue.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${X}, ${tt}).`;
+      Se([...Me(), ...e]), Ne.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${Q}, ${et}).`;
     } catch {
       const e = [
         "Chronically online.",
@@ -38135,53 +38135,53 @@ async function dt() {
         "Having a lover is making a quilt out of many small closed-door rituals until the blanket is so big you can sleep under it every night",
         ...Ut
       ];
-      Ce([...Se(), ...e.map((t, n) => ({ text: t, author: "notes on desire", id: `local-${n}` }))]), Ue.textContent = "Showing the saved notes preview and notes saved in this browser.";
+      Se([...Me(), ...e.map((t, n) => ({ text: t, author: "notes on desire", id: `local-${n}` }))]), Ne.textContent = "Showing the saved notes preview and notes saved in this browser.";
     }
   }
 }
 async function un() {
-  w(`Downloading ${X} model (${tt})…`), C.disabled = !0;
+  w(`Downloading ${Q} model (${et})…`), C.disabled = !0;
   try {
-    return await Oe.downloadModel({
-      model: X,
+    return await Fe.downloadModel({
+      model: Q,
       quantization: "hybrid",
       onProgress: (e) => {
-        e.stage === "loading" && w(`Preparing ${X} · ${Math.round(e.progress * 100)}%`);
+        e.stage === "loading" && w(`Preparing ${Q} · ${Math.round(e.progress * 100)}%`);
       }
-    }), lt = !0, w("Whisper is ready. Starting your microphone…"), !0;
+    }), it = !0, w("Whisper is ready. Starting your microphone…"), !0;
   } catch (e) {
     return w(e instanceof Error ? e.message : "The Whisper model could not be prepared."), C.disabled = !1, !1;
   }
 }
-async function ze() {
-  if (!navigator.mediaDevices?.getUserMedia || !we && !window.vad?.MicVAD) {
+async function Oe() {
+  if (!navigator.mediaDevices?.getUserMedia || !_e && !window.vad?.MicVAD) {
     w("Microphone transcription is unavailable in this browser.");
     return;
   }
-  const e = ++oe;
-  C.disabled = !0, v.textContent = "", R = !1, S.textContent = "pause";
+  const e = ++ae;
+  C.disabled = !0, T.textContent = "", D = !1, S.textContent = "pause";
   try {
-    if (we) {
+    if (_e) {
       if (!g) {
-        const t = Z;
-        g = new we(), g.continuous = !0, g.interimResults = !0, g.lang = document.documentElement.lang || "en-US", g.onresult = (n) => {
-          if (t !== Z) return;
-          const r = [], a = [];
-          for (let o = 0; o < n.results.length; o += 1) {
-            const c = n.results[o][0]?.transcript?.trim();
-            c && (n.results[o].isFinal ? r : a).push(c);
+        const t = J;
+        g = new _e(), g.continuous = !0, g.interimResults = !0, g.lang = document.documentElement.lang || "en-US", g.onresult = (n) => {
+          if (t !== J) return;
+          const r = [], o = [];
+          for (let i = 0; i < n.results.length; i += 1) {
+            const l = n.results[i][0]?.transcript?.trim();
+            l && (n.results[i].isFinal ? r : o).push(l);
           }
-          const s = r.join(" "), i = a.join(" ");
-          f.value = [ve, s, i].filter(Boolean).join(" "), A.disabled = !f.value.trim(), i ? w("Listening · words appear as you speak", !0) : s && (v.textContent = "Your words are appearing live. You can edit or copy them.");
+          const s = r.join(" "), a = o.join(" ");
+          p.value = [xe, s, a].filter(Boolean).join(" "), A.disabled = !p.value.trim(), a ? w("Listening · words appear as you speak", !0) : s && (T.textContent = "Your words are appearing live. You can edit or copy them.");
         }, g.onerror = (n) => {
           n.error !== "aborted" && n.error !== "no-speech" && w(`Live transcription error: ${n.error}. Try again or use a supported browser.`);
         }, g.onend = () => {
-          if (R) {
-            const n = J;
-            g = null, J = !1, n && ze();
+          if (D) {
+            const n = Y;
+            g = null, Y = !1, n && Oe();
             return;
           }
-          if (b)
+          if (k)
             try {
               g.start();
             } catch {
@@ -38189,10 +38189,10 @@ async function ze() {
             }
         };
       }
-      ve = f.value.trim(), b = !0, g.start(), C.disabled = !0, S.disabled = !1, w("Listening · words appear as you speak", !0);
+      xe = p.value.trim(), k = !0, g.start(), C.disabled = !0, S.disabled = !1, w("Listening · words appear as you speak", !0);
       return;
     }
-    if (!lt && !await un() || e !== oe || (D || (D = await window.vad.MicVAD.new({
+    if (!it && !await un() || e !== ae || (B || (B = await window.vad.MicVAD.new({
       onSpeechStart: () => w("Listening · speak and pause to see each phrase", !0),
       onSpeechEnd: dn,
       onnxWASMBasePath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${jt}/dist/`,
@@ -38203,129 +38203,129 @@ async function ze() {
       redemptionMs: 300,
       preSpeechPadMs: 160,
       minSpeechMs: 120
-    })), e !== oe)) return;
-    D.start(), b = !0, C.disabled = !0, S.disabled = !1, w("Listening · pause between phrases to see the transcript", !0);
+    })), e !== ae)) return;
+    B.start(), k = !0, C.disabled = !0, S.disabled = !1, w("Listening · pause between phrases to see the transcript", !0);
   } catch (t) {
-    b = !1, C.disabled = !1, S.disabled = !0, w(t instanceof Error ? t.message : "Could not start the microphone.");
+    k = !1, C.disabled = !1, S.disabled = !0, w(t instanceof Error ? t.message : "Could not start the microphone.");
   }
 }
 function dn(e) {
-  ue.push({ id: ++on, audio: e, revision: Z }), b && w("Listening · transcribing your last phrase…", !0), ht();
+  ce.push({ id: ++on, audio: e, revision: J }), k && w("Listening · transcribing your last phrase…", !0), dt();
 }
-async function ht() {
-  if (!_e) {
-    _e = !0;
+async function dt() {
+  if (!ge) {
+    ge = !0;
     try {
-      for (; ue.length; ) {
-        const e = ue.shift();
+      for (; ce.length; ) {
+        const e = ce.shift();
         if (!e) continue;
-        const t = await Oe.transcribePCM(e.audio).collect();
-        if (e.revision !== Z) continue;
+        const t = await Fe.transcribePCM(e.audio).collect();
+        if (e.revision !== J) continue;
         const n = t.map((r) => r.text.trim()).filter(Boolean).join(" ").trim();
-        n && (f.value = `${f.value.trim()}${f.value.trim() ? " " : ""}${n}`, A.disabled = !1, v.textContent = "Your words are transcribed on this device."), w(b ? "Listening · pause between phrases to see the transcript" : "Recording finished. Your transcript is ready.", b);
+        n && (p.value = `${p.value.trim()}${p.value.trim() ? " " : ""}${n}`, A.disabled = !1, T.textContent = "Your words are transcribed on this device."), w(k ? "Listening · pause between phrases to see the transcript" : "Recording finished. Your transcript is ready.", k);
       }
     } catch (e) {
-      w(e instanceof Error ? e.message : "Could not transcribe that phrase.", b);
+      w(e instanceof Error ? e.message : "Could not transcribe that phrase.", k);
     } finally {
-      _e = !1;
+      ge = !1;
     }
   }
 }
 function hn() {
-  g && b && g.stop(), g = null, D?.pause(), b = !1, R = !1, J = !1, C.disabled = !1, S.disabled = !0, S.textContent = "pause", w("Recording finished. Your transcript is ready."), f.value.trim() && (A.disabled = !1), ht();
+  g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, Y = !1, C.disabled = !1, S.disabled = !0, S.textContent = "pause", w("Recording finished. Your transcript is ready."), p.value.trim() && (A.disabled = !1), dt();
 }
 function pn() {
-  oe += 1, Z += 1, g && b && g.stop(), g = null, D?.pause(), b = !1, R = !1, J = !1, ve = "", ue.length = 0, f.value = "", f.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), A.disabled = !0, C.disabled = !1, S.disabled = !0, S.textContent = "pause", v.textContent = "", w("Your note is clear. Start speaking to begin again.");
+  ae += 1, J += 1, g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, Y = !1, xe = "", ce.length = 0, p.value = "", p.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), A.disabled = !0, C.disabled = !1, S.disabled = !0, S.textContent = "pause", T.textContent = "", w("Your note is clear. Start speaking to begin again.");
 }
 function mn() {
-  if (b) {
-    R = !0, b = !1, g && g.stop(), D?.pause(), S.textContent = "continue recording", w("Recording paused. Select Continue Recording to resume.");
+  if (k) {
+    D = !0, k = !1, g && g.stop(), B?.pause(), S.textContent = "continue recording", w("Recording paused. Select Continue Recording to resume.");
     return;
   }
-  if (R) {
+  if (D) {
     if (g) {
-      J = !0;
+      Y = !0;
       return;
     }
-    ze();
+    Oe();
   }
 }
 async function fn() {
-  const e = f.value.trim();
+  const e = p.value.trim();
   if (!e) return;
-  const t = /* @__PURE__ */ new Date(), n = { id: `website-${crypto.randomUUID()}`, text: e, author: "website visitor", createdAt: t.toISOString(), location: ot.value.trim() || "Providence, USA", dateLabel: pt(t), ...K ? { image: K } : {} };
-  A.disabled = !0, v.textContent = "Your note is dissolving into the collection…", await xn();
+  const t = /* @__PURE__ */ new Date(), n = { id: `website-${crypto.randomUUID()}`, text: e, author: "website visitor", createdAt: t.toISOString(), location: at.value.trim() || "Providence, USA", dateLabel: ht(t), ...X ? { image: X } : {} };
+  A.disabled = !0, T.textContent = "Your note is dissolving into the collection…", await xn();
   try {
-    const r = Se();
-    r.unshift(n), localStorage.setItem("shared-desires-website-notes", JSON.stringify(r)), Ce([...r, ...O.filter((a) => !String(a.id || "").startsWith("website-"))]), v.textContent = "Your note has been added to this website’s collection on this device.", f.value = "", f.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), mt();
+    const r = Me();
+    r.unshift(n), localStorage.setItem("shared-desires-website-notes", JSON.stringify(r)), Se([...r, ...F.filter((o) => !String(o.id || "").startsWith("website-"))]), T.textContent = "Your note has been added to this website’s collection on this device.", p.value = "", p.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), pt();
   } catch {
-    f.classList.remove("is-disintegrating"), v.textContent = "This browser could not save the note. Check available site storage and try again.", A.disabled = !1;
+    p.classList.remove("is-disintegrating"), T.textContent = "This browser could not save the note. Check available site storage and try again.", A.disabled = !1;
   }
 }
-function pt(e) {
+function ht(e) {
   return `${String(e.getDate()).padStart(2, "0")}.${String(e.getMonth() + 1).padStart(2, "0")}.${String(e.getFullYear()).slice(-2)}`;
 }
-function mt() {
-  K = "", H.value = "", ie.removeAttribute("src"), ie.hidden = !0, se.textContent = "No image selected", Fe.hidden = !0;
+function pt() {
+  X = "", W.value = "", oe.removeAttribute("src"), oe.hidden = !0, re.textContent = "No image selected", Ie.hidden = !0;
 }
 function gn(e) {
   return new Promise((t, n) => {
     const r = new FileReader();
     r.onerror = () => n(new Error("Could not read that image.")), r.onload = () => {
-      const a = new Image();
-      a.onerror = () => n(new Error("That image could not be opened.")), a.onload = () => {
-        const s = Math.min(1, 1600 / Math.max(a.naturalWidth, a.naturalHeight)), i = document.createElement("canvas");
-        i.width = Math.max(1, Math.round(a.naturalWidth * s)), i.height = Math.max(1, Math.round(a.naturalHeight * s)), i.getContext("2d").drawImage(a, 0, 0, i.width, i.height), t(i.toDataURL("image/jpeg", 0.82));
-      }, a.src = r.result;
+      const o = new Image();
+      o.onerror = () => n(new Error("That image could not be opened.")), o.onload = () => {
+        const s = Math.min(1, 1600 / Math.max(o.naturalWidth, o.naturalHeight)), a = document.createElement("canvas");
+        a.width = Math.max(1, Math.round(o.naturalWidth * s)), a.height = Math.max(1, Math.round(o.naturalHeight * s)), a.getContext("2d").drawImage(o, 0, 0, a.width, a.height), t(a.toDataURL("image/jpeg", 0.82));
+      }, o.src = r.result;
     }, r.readAsDataURL(e);
   });
 }
-function ft(e) {
-  ct = e, ke.hidden = e !== "globe", Yt.hidden = e !== "grid", rt.hidden = e !== "paths", document.querySelectorAll(".mode-nav [data-mode]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.mode === e))), window.scrollTo(0, 0), ee();
+function mt(e) {
+  lt = e, be.hidden = e !== "globe", Yt.hidden = e !== "grid", nt.hidden = e !== "paths", document.querySelectorAll(".mode-nav [data-mode]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.mode === e))), window.scrollTo(0, 0), Z();
 }
-function gt(e) {
+function ft(e) {
   e === "grid" ? window.location.href = "cruise.html" : e === "paths" ? window.location.href = "wander.html" : window.location.href = "index.html?mode=globe#archive";
 }
-function N(e, t = !0) {
-  if (Y = e, de.hidden = e !== "home-view", Vt.hidden = e !== "archive-view", Wt.hidden = e !== "about-view", Ht.hidden = e !== "consent-view", nt.hidden = e === "consent-view" || e === "share-view", t) {
+function R(e, t = !0) {
+  if (K = e, ue.hidden = e !== "home-view", Vt.hidden = e !== "archive-view", Wt.hidden = e !== "about-view", Ht.hidden = e !== "consent-view", tt.hidden = e === "consent-view" || e === "share-view", t) {
     const n = e.replace("-view", "");
     history.pushState({ viewId: e }, "", `#${n}`);
   }
-  window.scrollTo(0, 0), ee(), e === "archive-view" && (ft(ct), dt());
+  window.scrollTo(0, 0), Z(), e === "archive-view" && (mt(lt), ut());
 }
-function Ae(e, t, n) {
+function Ce(e, t, n) {
   return Math.min(n, Math.max(t, e));
 }
-function _t() {
-  U = Math.min(window.devicePixelRatio || 1, 1.5), xe = U;
-  for (const e of [st, at])
-    e.width = Math.round(window.innerWidth * U), e.height = Math.round(window.innerHeight * U), e.style.width = `${window.innerWidth}px`, e.style.height = `${window.innerHeight}px`;
+function gt() {
+  N = Math.min(window.devicePixelRatio || 1, 1.5), ke = N;
+  for (const e of [rt, st])
+    e.width = Math.round(window.innerWidth * N), e.height = Math.round(window.innerHeight * N), e.style.width = `${window.innerWidth}px`, e.style.height = `${window.innerHeight}px`;
 }
 function _n(e, t) {
   const n = e.getBoundingClientRect();
   if (!n.width || !n.height || !e.textContent.trim()) return null;
-  const r = getComputedStyle(e), a = document.createElement("canvas");
-  a.width = Math.max(1, Math.ceil(n.width + 2)), a.height = Math.max(1, Math.ceil(n.height + 2));
-  const s = a.getContext("2d", { willReadFrequently: !0 });
+  const r = getComputedStyle(e), o = document.createElement("canvas");
+  o.width = Math.max(1, Math.ceil(n.width + 2)), o.height = Math.max(1, Math.ceil(n.height + 2));
+  const s = o.getContext("2d", { willReadFrequently: !0 });
   s.font = `${r.fontStyle} ${r.fontWeight} ${r.fontSize} ${r.fontFamily}`, s.textBaseline = "top", s.fillStyle = "#ff2eab", s.fillText(e.textContent, 0, 0);
-  const i = s.getImageData(0, 0, a.width, a.height).data, o = [];
-  for (let h = 0; h < a.height; h += 2)
-    for (let l = 0; l < a.width; l += 2)
-      i[(h * a.width + l) * 4 + 3] > 48 && o.push({ x: l, y: h });
-  if (!o.length) return null;
-  const c = Math.max(1, Math.ceil(o.length / 70)), u = o.filter((h, l) => l % c === 0).map((h) => {
-    const l = Math.atan2(h.y - n.height / 2, h.x - n.width / 2) + (Math.random() - 0.5) * 0.8, d = 18 + Math.random() * 60;
-    return { x: h.x, y: h.y, vx: Math.cos(l) * d, vy: Math.sin(l) * d - 12, size: 0.7 + Math.random() * 0.7 };
+  const a = s.getImageData(0, 0, o.width, o.height).data, i = [];
+  for (let d = 0; d < o.height; d += 2)
+    for (let c = 0; c < o.width; c += 2)
+      a[(d * o.width + c) * 4 + 3] > 48 && i.push({ x: c, y: d });
+  if (!i.length) return null;
+  const l = Math.max(1, Math.ceil(i.length / 70)), h = i.filter((d, c) => c % l === 0).map((d) => {
+    const c = Math.atan2(d.y - n.height / 2, d.x - n.width / 2) + (Math.random() - 0.5) * 0.8, u = 18 + Math.random() * 60;
+    return { x: d.x, y: d.y, vx: Math.cos(c) * u, vy: Math.sin(c) * u - 12, size: 0.7 + Math.random() * 0.7 };
   });
-  return { letter: e, particles: u, startedAt: t, duration: 2100 };
+  return { letter: e, particles: h, startedAt: t, duration: 2100 };
 }
 function wn(e) {
   if (e.dataset.pathSplit) return;
   e.dataset.pathSplit = "true";
   const t = e.textContent, n = document.createDocumentFragment();
   for (const r of Array.from(t)) {
-    const a = document.createElement("span");
-    a.className = r.trim() ? "path-letter" : "path-space", a.textContent = r, n.append(a);
+    const o = document.createElement("span");
+    o.className = r.trim() ? "path-letter" : "path-space", o.textContent = r, n.append(o);
   }
   e.replaceChildren(n);
 }
@@ -38333,141 +38333,141 @@ function yn(e) {
   if (e.dataset.pathDissolving) return;
   e.dataset.pathDissolving = "true", wn(e), e.classList.add("path-note-dissolving");
   const t = performance.now();
-  [...e.querySelectorAll(".path-letter")].sort((r, a) => {
-    const s = r.getBoundingClientRect(), i = a.getBoundingClientRect();
-    return Math.round(s.top / 3) - Math.round(i.top / 3) || s.left - i.left;
-  }).forEach((r, a) => {
-    r.style.transitionDelay = `${a * 20}ms`;
-    const s = _n(r, t + a * 20);
-    s ? ae.add(s) : r.classList.add("path-letter-gone");
-  }), le || (le = requestAnimationFrame(wt));
+  [...e.querySelectorAll(".path-letter")].sort((r, o) => {
+    const s = r.getBoundingClientRect(), a = o.getBoundingClientRect();
+    return Math.round(s.top / 3) - Math.round(a.top / 3) || s.left - a.left;
+  }).forEach((r, o) => {
+    r.style.transitionDelay = `${o * 20}ms`;
+    const s = _n(r, t + o * 20);
+    s ? se.add(s) : r.classList.add("path-letter-gone");
+  }), ie || (ie = requestAnimationFrame(_t));
 }
-function wt(e) {
-  V.setTransform(U, 0, 0, U, 0, 0), V.clearRect(0, 0, innerWidth, innerHeight);
-  for (const t of ae) {
+function _t(e) {
+  G.setTransform(N, 0, 0, N, 0, 0), G.clearRect(0, 0, innerWidth, innerHeight);
+  for (const t of se) {
     if (e < t.startedAt) continue;
-    const n = e - t.startedAt, r = Math.min(n / t.duration, 1), a = t.letter.getBoundingClientRect(), s = Math.pow(1 - r, 1.45);
-    V.fillStyle = `rgba(255,46,171,${s})`;
-    for (const i of t.particles) {
-      const o = Math.sin(n * 3e-3 + i.x) * 3;
-      V.fillRect(a.left + i.x + i.vx * n * 1e-3 + o, a.top + i.y + i.vy * n * 1e-3, i.size, i.size);
+    const n = e - t.startedAt, r = Math.min(n / t.duration, 1), o = t.letter.getBoundingClientRect(), s = Math.pow(1 - r, 1.45);
+    G.fillStyle = `rgba(255,46,171,${s})`;
+    for (const a of t.particles) {
+      const i = Math.sin(n * 3e-3 + a.x) * 3;
+      G.fillRect(o.left + a.x + a.vx * n * 1e-3 + i, o.top + a.y + a.vy * n * 1e-3, a.size, a.size);
     }
-    r >= 1 && (t.letter.classList.add("path-letter-gone"), ae.delete(t));
+    r >= 1 && (t.letter.classList.add("path-letter-gone"), se.delete(t));
   }
-  ae.size ? le = requestAnimationFrame(wt) : (le = 0, V.clearRect(0, 0, innerWidth, innerHeight));
+  se.size ? ie = requestAnimationFrame(_t) : (ie = 0, G.clearRect(0, 0, innerWidth, innerHeight));
 }
 function bn() {
-  const e = window.scrollY, t = e > Ge;
-  Ge = e, !(!t || rt.hidden) && re.querySelectorAll(".path-note:not([data-path-dissolving])").forEach((n) => {
+  const e = window.scrollY, t = e > $e;
+  $e = e, !(!t || nt.hidden) && ne.querySelectorAll(".path-note:not([data-path-dissolving])").forEach((n) => {
     const r = n.getBoundingClientRect();
     r.top < innerHeight * 0.34 && r.bottom > 0 && yn(n);
   });
 }
 function kn(e) {
-  const t = f.getBoundingClientRect(), n = getComputedStyle(f), r = parseFloat(n.fontSize) || 26, a = parseFloat(n.lineHeight) || r * 1.34, s = document.createElement("canvas");
+  const t = p.getBoundingClientRect(), n = getComputedStyle(p), r = parseFloat(n.fontSize) || 26, o = parseFloat(n.lineHeight) || r * 1.34, s = document.createElement("canvas");
   s.width = Math.max(1, Math.ceil(t.width)), s.height = Math.max(1, Math.ceil(t.height));
-  const i = s.getContext("2d", { willReadFrequently: !0 });
-  i.font = `${n.fontStyle} ${n.fontWeight} ${n.fontSize} ${n.fontFamily}`, i.textBaseline = "top", i.fillStyle = "#ff2eab";
-  const o = [];
-  for (const l of e.split(`
+  const a = s.getContext("2d", { willReadFrequently: !0 });
+  a.font = `${n.fontStyle} ${n.fontWeight} ${n.fontSize} ${n.fontFamily}`, a.textBaseline = "top", a.fillStyle = "#ff2eab";
+  const i = [];
+  for (const c of e.split(`
 `)) {
-    let d = "";
-    for (const p of l.split(/\s+/)) {
-      const E = d ? `${d} ${p}` : p;
-      d && i.measureText(E).width > s.width ? (o.push(d), d = p) : d = E;
+    let u = "";
+    for (const f of c.split(/\s+/)) {
+      const y = u ? `${u} ${f}` : f;
+      u && a.measureText(y).width > s.width ? (i.push(u), u = f) : u = y;
     }
-    o.push(d);
+    i.push(u);
   }
-  o.forEach((l, d) => i.fillText(l, 0, d * a, s.width));
-  const c = i.getImageData(0, 0, s.width, s.height).data, u = [];
-  for (let l = 0; l < s.height; l += 3)
-    for (let d = 0; d < s.width; d += 3)
-      c[(l * s.width + d) * 4 + 3] > 48 && u.push({ x: d, y: l });
-  const h = Math.max(1, Math.ceil(u.length / 2400));
-  return u.filter((l, d) => d % h === 0).map((l) => {
-    const d = Math.atan2(l.y - t.height / 2, l.x - t.width / 2) + (Math.random() - 0.5) * 0.9, p = 24 + Math.random() * 110;
-    return { x: t.left + l.x, y: t.top + l.y, vx: Math.cos(d) * p, vy: Math.sin(d) * p - 18, size: 0.7 + Math.random() * 1.1 };
+  i.forEach((c, u) => a.fillText(c, 0, u * o, s.width));
+  const l = a.getImageData(0, 0, s.width, s.height).data, h = [];
+  for (let c = 0; c < s.height; c += 3)
+    for (let u = 0; u < s.width; u += 3)
+      l[(c * s.width + u) * 4 + 3] > 48 && h.push({ x: u, y: c });
+  const d = Math.max(1, Math.ceil(h.length / 2400));
+  return h.filter((c, u) => u % d === 0).map((c) => {
+    const u = Math.atan2(c.y - t.height / 2, c.x - t.width / 2) + (Math.random() - 0.5) * 0.9, f = 24 + Math.random() * 110;
+    return { x: t.left + c.x, y: t.top + c.y, vx: Math.cos(u) * f, vy: Math.sin(u) * f - 18, size: 0.7 + Math.random() * 1.1 };
   });
 }
 function xn() {
-  const e = kn(f.value.trim());
+  const e = kn(p.value.trim());
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !e.length) return Promise.resolve();
-  f.classList.add("is-disintegrating"), W.setTransform(xe, 0, 0, xe, 0, 0);
+  p.classList.add("is-disintegrating"), V.setTransform(ke, 0, 0, ke, 0, 0);
   const n = performance.now(), r = 1700;
-  return new Promise((a) => {
-    const s = (i) => {
-      W.clearRect(0, 0, innerWidth, innerHeight);
-      const o = Math.min((i - n) / r, 1);
-      W.fillStyle = `rgba(255,46,171,${Math.pow(1 - o, 1.4)})`;
-      for (const c of e) {
-        const u = i - n, h = Math.sin(u * 2e-3 + c.y) * 4, l = Math.cos(u * 2e-3 + c.x) * 4;
-        W.fillRect(c.x + c.vx * u * 1e-3 + h, c.y + c.vy * u * 1e-3 + l, c.size, c.size);
+  return new Promise((o) => {
+    const s = (a) => {
+      V.clearRect(0, 0, innerWidth, innerHeight);
+      const i = Math.min((a - n) / r, 1);
+      V.fillStyle = `rgba(255,46,171,${Math.pow(1 - i, 1.4)})`;
+      for (const l of e) {
+        const h = a - n, d = Math.sin(h * 2e-3 + l.y) * 4, c = Math.cos(h * 2e-3 + l.x) * 4;
+        V.fillRect(l.x + l.vx * h * 1e-3 + d, l.y + l.vy * h * 1e-3 + c, l.size, l.size);
       }
-      o < 1 ? requestAnimationFrame(s) : (W.clearRect(0, 0, innerWidth, innerHeight), a());
+      i < 1 ? requestAnimationFrame(s) : (V.clearRect(0, 0, innerWidth, innerHeight), o());
     };
     requestAnimationFrame(s);
   });
 }
-function ee() {
-  const e = Math.max(1, ke.offsetHeight - window.innerHeight), t = Ae(-ke.getBoundingClientRect().top / e, 0, 1);
-  q.style.setProperty("--pix-scroll-angle", `${t * 720}deg`);
+function Z() {
+  const e = Math.max(1, be.offsetHeight - window.innerHeight), t = Ce(-be.getBoundingClientRect().top / e, 0, 1);
+  U.style.setProperty("--pix-scroll-angle", `${t * 720}deg`);
 }
-const Ee = document.querySelector("#globe-space");
-Ee.addEventListener("pointermove", (e) => {
-  e.pointerType === "touch" || ge || (ge = requestAnimationFrame(() => {
-    ge = 0;
-    const t = Ee.getBoundingClientRect(), n = Ae((e.clientX - t.left) / Math.max(1, t.width) - 0.5, -0.5, 0.5), r = Ae((e.clientY - t.top) / Math.max(1, t.height) - 0.5, -0.5, 0.5);
-    q.querySelectorAll(".globe-image").forEach((a) => {
-      const s = Number(a.style.getPropertyValue("--pix-depth")) || 0.5;
-      a.style.setProperty("--pix-x", `${-n * s * 38}px`), a.style.setProperty("--pix-y", `${-r * s * 28}px`);
+const Ae = document.querySelector("#globe-space");
+Ae.addEventListener("pointermove", (e) => {
+  e.pointerType === "touch" || fe || (fe = requestAnimationFrame(() => {
+    fe = 0;
+    const t = Ae.getBoundingClientRect(), n = Ce((e.clientX - t.left) / Math.max(1, t.width) - 0.5, -0.5, 0.5), r = Ce((e.clientY - t.top) / Math.max(1, t.height) - 0.5, -0.5, 0.5);
+    U.querySelectorAll(".globe-image").forEach((o) => {
+      const s = Number(o.style.getPropertyValue("--pix-depth")) || 0.5;
+      o.style.setProperty("--pix-x", `${-n * s * 38}px`), o.style.setProperty("--pix-y", `${-r * s * 28}px`);
     });
   }));
 });
-Ee.addEventListener("pointerleave", () => {
-  q.querySelectorAll(".globe-image").forEach((e) => {
+Ae.addEventListener("pointerleave", () => {
+  U.querySelectorAll(".globe-image").forEach((e) => {
     e.style.setProperty("--pix-x", "0px"), e.style.setProperty("--pix-y", "0px");
   });
 });
 window.addEventListener("scroll", () => {
-  Y === "home-view" && window.scrollY > 0 && de.classList.add("is-entering"), ee(), bn();
+  K === "home-view" && window.scrollY > 0 && ue.classList.add("is-entering"), Z(), bn();
 }, { passive: !0 });
-window.addEventListener("wheel", () => de.classList.add("is-entering"), { passive: !0, once: !0 });
-window.addEventListener("pointerdown", () => de.classList.add("is-entering"), { passive: !0, once: !0 });
+window.addEventListener("wheel", () => ue.classList.add("is-entering"), { passive: !0, once: !0 });
+window.addEventListener("pointerdown", () => ue.classList.add("is-entering"), { passive: !0, once: !0 });
 window.addEventListener("resize", () => {
-  _t(), ee();
+  gt(), Z();
 });
-_t();
-history.replaceState({ viewId: Y }, "", location.href);
-nt.hidden = !1;
-Y !== "home-view" && N(Y, !1);
-ce && (document.title = `${ce === "grid" ? "Cruise" : "Wander"} | Undress Your Desire`);
-be.addEventListener("click", () => Te(!document.body.classList.contains("night-mode")));
+gt();
+history.replaceState({ viewId: K }, "", location.href);
+tt.hidden = !1;
+K !== "home-view" && R(K, !1);
+le && (document.title = `${le === "grid" ? "Cruise" : "Wander"} | Undress Your Desire`);
+ye.addEventListener("click", () => ve(!document.body.classList.contains("night-mode")));
 try {
-  Te(localStorage.getItem("undress-your-desire-theme") === "night");
+  ve(localStorage.getItem("undress-your-desire-theme") === "night");
 } catch {
-  Te(!1);
+  ve(!1);
 }
-document.querySelector("#note-detail-close").addEventListener("click", () => B.close());
-B.addEventListener("click", (e) => {
-  e.target === B && B.close();
+document.querySelector("#note-detail-close").addEventListener("click", () => L.close());
+L.addEventListener("click", (e) => {
+  e.target === L && L.close();
 });
-B.addEventListener("close", () => {
-  L.pause(), L.removeAttribute("src");
+L.addEventListener("close", () => {
+  z.pause(), z.removeAttribute("src");
 });
-document.querySelectorAll(".collection-trigger").forEach((e) => e.addEventListener("click", () => gt("grid")));
-document.querySelectorAll(".mode-nav [data-mode]").forEach((e) => e.addEventListener("click", () => gt(e.dataset.mode)));
-document.querySelectorAll(".about-trigger").forEach((e) => e.addEventListener("click", () => N("about-view")));
+document.querySelectorAll(".collection-trigger").forEach((e) => e.addEventListener("click", () => ft("grid")));
+document.querySelectorAll(".mode-nav [data-mode]").forEach((e) => e.addEventListener("click", () => ft(e.dataset.mode)));
+document.querySelectorAll(".about-trigger").forEach((e) => e.addEventListener("click", () => R("about-view")));
 window.__desiredPathsNavigationReady = !0;
-window.addEventListener("popstate", (e) => N(e.state?.viewId || "home-view", !1));
+window.addEventListener("popstate", (e) => R(e.state?.viewId || "home-view", !1));
 document.querySelectorAll(".home-trigger").forEach((e) => e.addEventListener("click", () => vn()));
-document.querySelectorAll(".share-trigger").forEach((e) => e.addEventListener("click", yt));
-function yt() {
-  en.value = pt(/* @__PURE__ */ new Date()), Ie.showModal();
+document.querySelectorAll(".share-trigger").forEach((e) => e.addEventListener("click", wt));
+function wt() {
+  en.value = ht(/* @__PURE__ */ new Date()), Ee.showModal();
 }
 function vn() {
-  _ = 1, j = { name: "", email: "", participation: "", royalty: "" }, document.querySelector("#consent-name").value = "", document.querySelector("#consent-email").value = "", he(), N("consent-view");
+  _ = 1, q = { name: "", email: "", participation: "", royalty: "" }, document.querySelector("#consent-name").value = "", document.querySelector("#consent-email").value = "", de(), R("consent-view");
 }
-function he() {
+function de() {
   const e = [
     ["The Terms of Our Intimacy", `Your words may become part of an ongoing creative practice exploring desire and intimacy, extending beyond this website into physical and digital creative objects.
 
@@ -38475,75 +38475,75 @@ Your contributions will not be sold as data, and your identity will not be publi
     ["Let's share the pleasure", "If your words become part of a creative object that is sold, would you like to receive 5% of its sale price, excluding taxes, shipping, and refunds?", [["receive", "Absolutely <3"], ["waive", "For the love of it — I waive financial compensation"]]],
     ["Between you and me", "Leave an email address so the creator can contact you if your words are used in a commercial object. Your email will remain private."]
   ];
-  if (tn.textContent = `${_} of 3`, nn.textContent = e[_ - 1][0], rn.textContent = e[_ - 1][1], an.hidden = _ > 2, je.replaceChildren(), _ <= 2) {
-    const t = _ === 1 ? "participation" : "royalty", n = j[t];
-    for (const [r, a] of e[_ - 1][2]) {
+  if (tn.textContent = `${_} of 3`, nn.textContent = e[_ - 1][0], rn.textContent = e[_ - 1][1], an.hidden = _ > 2, qe.replaceChildren(), _ <= 2) {
+    const t = _ === 1 ? "participation" : "royalty", n = q[t];
+    for (const [r, o] of e[_ - 1][2]) {
       const s = document.createElement("label");
       s.className = "consent-option";
-      const i = document.createElement("input");
-      i.type = "radio", i.name = `consent-${t}`, i.value = r, i.checked = n === r, i.addEventListener("change", () => {
-        if (j[t] = r, t === "participation" && r === "no") {
-          _ = 2, he();
+      const a = document.createElement("input");
+      a.type = "radio", a.name = `consent-${t}`, a.value = r, a.checked = n === r, a.addEventListener("change", () => {
+        if (q[t] = r, t === "participation" && r === "no") {
+          _ = 2, de();
           return;
         }
-        Q.disabled = !1;
+        H.disabled = !1;
       });
-      const o = document.createElement("span");
-      o.textContent = a, s.append(i, o), je.append(s);
+      const i = document.createElement("span");
+      i.textContent = o, s.append(a, i), qe.append(s);
     }
   }
-  sn.hidden = _ !== 3, Q.hidden = _ === 3, Q.textContent = "Continue", Q.disabled = _ <= 2 && !j[_ === 1 ? "participation" : "royalty"], it.hidden = _ !== 3, document.querySelector("#consent-back").hidden = !1, document.querySelector("#consent-back").textContent = "Retrace", document.querySelector(".consent-actions").classList.toggle("has-back", _ > 1);
+  sn.hidden = _ !== 3, H.hidden = _ === 3, H.textContent = "Continue", H.disabled = _ <= 2 && !q[_ === 1 ? "participation" : "royalty"], ot.hidden = _ !== 3, document.querySelector("#consent-back").hidden = !1, document.querySelector("#consent-back").textContent = "Retrace", document.querySelector(".consent-actions").classList.toggle("has-back", _ > 1);
 }
-Q.addEventListener("click", () => {
-  _ = Math.min(3, _ + 1), he();
+H.addEventListener("click", () => {
+  _ = Math.min(3, _ + 1), de();
 });
-it.addEventListener("click", () => {
+ot.addEventListener("click", () => {
   const e = document.querySelector("#consent-name"), t = document.querySelector("#consent-email");
-  !e.reportValidity() || !t.reportValidity() || (j = { ...j, name: e.value.trim(), email: t.value.trim() }, N("share-view"), yt());
+  !e.reportValidity() || !t.reportValidity() || (q = { ...q, name: e.value.trim(), email: t.value.trim() }, R("share-view"), wt());
 });
 document.querySelector("#consent-back").addEventListener("click", () => {
-  _ > 1 ? (_ -= 1, he()) : N("home-view");
+  _ > 1 ? (_ -= 1, de()) : R("home-view");
 });
-C.addEventListener("click", ze);
+C.addEventListener("click", Oe);
 S.addEventListener("click", mn);
 Zt.addEventListener("click", pn);
 A.addEventListener("click", fn);
 document.querySelector("#return-collection").addEventListener("click", () => {
-  Ie.close(), ft("grid"), N("archive-view");
+  Ee.close(), mt("grid"), R("archive-view");
 });
-H.addEventListener("change", async () => {
-  const e = H.files?.[0];
+W.addEventListener("change", async () => {
+  const e = W.files?.[0];
   if (e) {
     if (!e.type.startsWith("image/")) {
-      se.textContent = "Choose an image file.", H.value = "";
+      re.textContent = "Choose an image file.", W.value = "";
       return;
     }
     try {
-      K = await gn(e), ie.src = K, ie.hidden = !1, se.textContent = e.name, Fe.hidden = !1;
+      X = await gn(e), oe.src = X, oe.hidden = !1, re.textContent = e.name, Ie.hidden = !1;
     } catch {
-      se.textContent = "Could not load that image. Try another file.", H.value = "";
+      re.textContent = "Could not load that image. Try another file.", W.value = "";
     }
   }
 });
-Fe.addEventListener("click", mt);
+Ie.addEventListener("click", pt);
 document.querySelector("#detect-location").addEventListener("click", () => {
   if (!navigator.geolocation) {
-    v.textContent = "Location is unavailable in this browser. You can enter it manually.";
+    T.textContent = "Location is unavailable in this browser. You can enter it manually.";
     return;
   }
-  v.textContent = "Finding your location…", navigator.geolocation.getCurrentPosition(({ coords: e }) => {
-    ot.value = `${e.latitude.toFixed(4)}, ${e.longitude.toFixed(4)}`, v.textContent = "Location added. You can edit this text before sharing.";
+  T.textContent = "Finding your location…", navigator.geolocation.getCurrentPosition(({ coords: e }) => {
+    at.value = `${e.latitude.toFixed(4)}, ${e.longitude.toFixed(4)}`, T.textContent = "Location added. You can edit this text before sharing.";
   }, () => {
-    v.textContent = "Could not access your location. You can enter it manually.";
+    T.textContent = "Could not access your location. You can enter it manually.";
   }, { enableHighAccuracy: !1, timeout: 1e4, maximumAge: 3e5 });
 });
-f.addEventListener("input", () => {
-  A.disabled = !f.value.trim(), f.value.trim() ? sessionStorage.setItem("shared-desires-note-draft", f.value.trim()) : sessionStorage.removeItem("shared-desires-note-draft");
+p.addEventListener("input", () => {
+  A.disabled = !p.value.trim(), p.value.trim() ? sessionStorage.setItem("shared-desires-note-draft", p.value.trim()) : sessionStorage.removeItem("shared-desires-note-draft");
 });
-Ie.addEventListener("close", () => {
-  (b || R) && hn();
+Ee.addEventListener("close", () => {
+  (k || D) && hn();
 });
 window.addEventListener("beforeunload", () => {
-  D?.destroy?.(), Oe.dispose();
+  B?.destroy?.(), Fe.dispose();
 });
-dt();
+ut();
