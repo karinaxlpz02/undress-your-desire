@@ -102,7 +102,10 @@ function textFor(item) {
 
 function imageFor(item) {
   const image = item.image;
-  const candidates = [item.imageUrl, image?.large?.url, image?.large?.src, image?.medium?.url, image?.medium?.src, image?.small?.url, image?.small?.src, image?.square?.url, image?.square?.src, image?.display?.url, image?.display?.src, image?.original?.url, image?.original?.src, image?.src, image?.url, image, item.src, item.cover_url, item.thumbnail?.url, item.thumbnail, item.preview_image?.url, item.preview_image, item.metadata?.image_url];
+  const imageAttachments = [...(Array.isArray(item.attachments) ? item.attachments : []), item.attachment, item.file]
+    .filter(attachment => attachment && (/^image\//i.test(attachment.mime_type || attachment.content_type || attachment.type || "") || /\.(avif|gif|jpe?g|png|webp)(?:$|[?#])/i.test(attachment.url || attachment.src || attachment.download_url || "")))
+    .flatMap(attachment => [attachment.url, attachment.src, attachment.download_url, attachment.image?.url, attachment.image?.display?.url]);
+  const candidates = [item.imageUrl, image?.large?.url, image?.large?.src, image?.medium?.url, image?.medium?.src, image?.small?.url, image?.small?.src, image?.square?.url, image?.square?.src, image?.display?.url, image?.display?.src, image?.original?.url, image?.original?.src, image?.url, image?.src, image, item.src, item.cover_url, item.thumbnail?.url, item.thumbnail, item.preview_image?.url, item.preview_image, item.metadata?.image_url, ...imageAttachments];
   return candidates.find(candidate => typeof candidate === "string" && (/^https:\/\//i.test(candidate) || candidate.startsWith("data:image/"))) || "";
 }
 
@@ -174,7 +177,7 @@ function noteTime(item) {
 function websiteNotes() {
   try {
     const notes = JSON.parse(localStorage.getItem("shared-desires-website-notes") || "[]");
-    return Array.isArray(notes) ? notes.filter(note => typeof note.text === "string" && note.text.trim()) : [];
+    return Array.isArray(notes) ? notes.filter(note => (typeof note.text === "string" && note.text.trim()) || imageFor(note)) : [];
   } catch {
     return [];
   }
@@ -284,20 +287,38 @@ function renderArchive(items) {
       cruiseOffset += cruiseHeights[index] + cruiseGap;
     });
   }
-  const pixCount = orbitItems.length ? 6 : 0;
+  const pixCount = orbitItems.length;
   globe.style.setProperty("--pix-scroll-angle", "0deg");
-  Array.from({ length: pixCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
+  const ringCount = Math.max(1, Math.round(Math.sqrt(pixCount / 2)));
+  const ringWeights = Array.from({ length: ringCount }, (_, ring) => {
+    const latitude = 90 - (ring + .5) * 180 / ringCount;
+    return Math.cos(latitude * Math.PI / 180);
+  });
+  const ringWeightTotal = ringWeights.reduce((total, weight) => total + weight, 0) || 1;
+  const ringCounts = ringWeights.map(weight => Math.floor(pixCount * weight / ringWeightTotal));
+  const unassigned = pixCount - ringCounts.reduce((total, count) => total + count, 0);
+  ringWeights.map((weight, ring) => ({ ring, fraction: pixCount * weight / ringWeightTotal - ringCounts[ring] }))
+    .sort((a, b) => b.fraction - a.fraction)
+    .slice(0, unassigned)
+    .forEach(({ ring }) => { ringCounts[ring] += 1; });
+  let ring = 0;
+  let column = 0;
+  const maxTileSize = window.matchMedia("(max-width: 699px)").matches ? 72 : 96;
+  const tileSize = pixCount ? Math.max(28, maxTileSize * Math.sqrt(6 / pixCount)) : maxTileSize;
+  globe.style.setProperty("--pix-tile-size", `${tileSize}px`);
+  orbitItems.forEach((item, index) => {
     const globeImage = document.createElement("span");
     globeImage.className = "globe-note globe-image";
-    // Two latitude bands with three evenly spaced images each make the sphere
-    // read as a calm, navigable image orbit instead of a scattered point cloud.
-    const row = Math.floor(index / 3);
-    const column = index % 3;
-    const latitude = row === 0 ? 24 : -24;
-    const longitude = column * 120 + (row ? 60 : 0);
+    while (ring < ringCount && column >= ringCounts[ring]) {
+      ring += 1;
+      column = 0;
+    }
+    const latitude = 90 - (ring + .5) * 180 / ringCount;
+    const longitude = column * 360 / Math.max(1, ringCounts[ring]) + (ring % 2) * 180 / Math.max(1, ringCounts[ring]);
     globeImage.style.setProperty("--pix-latitude", `${latitude}deg`);
     globeImage.style.setProperty("--pix-longitude", `${longitude}deg`);
-    globeImage.style.setProperty("--pix-depth", String(.8 + (column % 2) * .15));
+    globeImage.style.setProperty("--pix-depth", String(.65 + (index % 3) * .15));
+    column += 1;
     const image = document.createElement("img");
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
@@ -316,7 +337,9 @@ async function loadArchive() {
   try {
     const items = [];
     let page = 1;
-    while (page && page <= 10) {
+    const visitedPages = new Set();
+    while (page && !visitedPages.has(page)) {
+      visitedPages.add(page);
       const url = new URL(channelUrl);
       url.searchParams.set("per", "100");
       url.searchParams.set("page", String(page));

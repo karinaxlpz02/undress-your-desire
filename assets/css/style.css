@@ -367,13 +367,13 @@ button:hover { text-decoration: none; }
 #globe .globe-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .globe-hint { opacity: .8; }
 @media (min-width: 700px) {
-  #globe .globe-image { width: clamp(64px, 8vmin, 104px); }
+  #globe .globe-image { width: var(--pix-tile-size, clamp(64px, 8vmin, 104px)); }
 }
 @media (max-width: 699px) {
   #globe-mode.collection-scroll { height: 360svh; min-height: 360svh; }
   #collection-scene { top: max(2rem, env(safe-area-inset-top)); height: calc(100svh - 8rem); min-height: 25rem; }
   #globe { --pix-radius: min(34vw, 30vh); }
-  #globe .globe-image { width: clamp(52px, 17vmin, 72px); }
+  #globe .globe-image { width: var(--pix-tile-size, clamp(52px, 17vmin, 72px)); }
 }
 
 /* Cruise: notes descend along a loose helical path and loop. */
