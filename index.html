@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#F6F6F5">
   <title>Undress Your Desire</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=62">
+  <link rel="stylesheet" href="assets/css/style.css?v=64">
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.30/dist/bundle.min.js"></script>
 </head>
@@ -21,8 +21,8 @@
     <section id="archive-view" class="archive-view" aria-label="Desire archive" hidden>
       <nav class="mode-nav" aria-label="Collection view">
         <button type="button" data-mode="globe" aria-pressed="false">Pix</button>
-        <button type="button" data-mode="grid" aria-pressed="true">Wander</button>
-        <button type="button" data-mode="paths" aria-pressed="false">Cruise</button>
+        <button type="button" data-mode="grid" aria-pressed="true">Cruise</button>
+        <button type="button" data-mode="paths" aria-pressed="false" hidden>Wander</button>
         <button type="button" id="theme-toggle" aria-pressed="false">Night</button>
       </nav>
       <span class="sr-only" id="archive-count">—</span>
@@ -32,7 +32,7 @@
           <div class="globe-space" id="globe-space" aria-label="A rotating globe of desire notes. Drag to turn it, then scroll to move through the collection.">
             <div class="globe" id="globe"></div>
           </div>
-          <p class="globe-hint">move your cursor to explore</p>
+          <p class="globe-hint">scroll to orbit · move cursor to explore</p>
         </div>
       </div>
       <div id="grid-mode" class="mode-panel grid-mode">
@@ -123,6 +123,6 @@
     </dialog>
   </main>
   <script src="nav-fallback.js?v=18"></script>
-  <script type="module" src="assets/js/app.js?v=59"></script>
+  <script type="module" src="assets/js/app.js?v=61"></script>
 </body>
 </html>

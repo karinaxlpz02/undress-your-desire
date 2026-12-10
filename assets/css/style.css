@@ -356,18 +356,19 @@ button:hover { text-decoration: none; }
   font-size: calc(.62rem + 4pt);
 }
 
-/* Pix: a loose image field that shifts with the pointer. */
-#globe-mode.collection-scroll { height: auto; min-height: calc(100svh - 3rem); }
-#collection-scene { position: relative; top: auto; height: auto; min-height: calc(100svh - 3rem); }
-#globe-space { position: relative; inset: auto; display: block; min-height: calc(100svh - 3rem); perspective: none; cursor: default; }
-#globe { position: relative; top: auto; left: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(8rem, 16vw, 13rem), 1fr)); align-items: center; gap: clamp(.55rem, 1.6vw, 1.4rem); width: 100%; height: auto; margin: 0; padding: clamp(1rem, 3vw, 2.5rem); transform: none !important; transform-style: flat; }
+/* Pix: repeated images orbit and rotate as the visitor scrolls. */
+#globe-mode.collection-scroll { height: 400svh; min-height: 400svh; overflow: visible; }
+#collection-scene { position: sticky; top: 3rem; height: calc(100svh - 10rem); min-height: 24rem; overflow: hidden; }
+#globe-space { position: relative; inset: auto; display: block; width: 100%; height: 100%; min-height: 0; perspective: 1100px; cursor: grab; touch-action: pan-y; }
+#globe-space:active { cursor: grabbing; }
+#globe { position: absolute; top: 50%; left: 50%; width: 0; height: 0; margin: 0; transform-style: preserve-3d; }
 #globe::after { display: none; }
-#globe .globe-image { position: relative; top: auto; left: auto; display: block; width: 100%; max-width: none; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; background: transparent; opacity: 1 !important; transform: translate3d(var(--pix-x, 0px), var(--pix-y, 0px), 0) rotate(var(--pix-tilt, 0deg)) scale(var(--pix-scale, 1)); transform-style: flat; backface-visibility: visible; transition: transform .65s cubic-bezier(.2,.7,.2,1); will-change: transform; }
-#globe .globe-image:hover { z-index: 2; --pix-scale: 1.04; }
+#globe .globe-image { position: absolute; top: 0; left: 0; display: block; width: var(--orbit-tile-size, clamp(4.75rem, 9vw, 8rem)); max-width: none; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; background: transparent; opacity: var(--orbit-opacity, 1); transform: translate(-50%, -50%) rotate(calc(var(--orbit-angle, 0deg) + var(--pix-scroll-angle, 0deg))) translateY(var(--orbit-offset, -22vmin)) rotate(calc(var(--orbit-counter-angle, 0deg) - var(--pix-scroll-angle, 0deg))) translate3d(var(--pix-x, 0px), var(--pix-y, 0px), 0) rotate(var(--pix-tilt, 0deg)) scale(var(--pix-scale, 1)); transform-style: preserve-3d; backface-visibility: visible; transition: transform .35s ease-out, opacity .2s ease; will-change: transform; }
+#globe .globe-image:hover { z-index: 2; --pix-scale: 1.12; --orbit-opacity: 1; }
 #globe .globe-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.globe-hint { opacity: .6; }
+.globe-hint { opacity: .8; }
 @media (min-width: 700px) {
-  #globe .globe-image:nth-child(9n + 1) { grid-column: span 2; aspect-ratio: 1.55; }
+  #globe .globe-image:nth-child(9n + 1) { aspect-ratio: 1.4; }
 }
 
 /* Cruise: notes descend along a loose helical path and loop. */

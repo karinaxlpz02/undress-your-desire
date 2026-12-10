@@ -66,7 +66,9 @@ let pathParticleFrame = 0;
 let pathPixelRatio = 1;
 let sharePixelRatio = 1;
 let previousPathsScroll = window.scrollY;
-let currentView = (location.hash === "#archive" ? "archive-view" : location.hash === "#about" ? "about-view" : "home-view");
+const directMode = location.pathname.toLowerCase().endsWith("/cruise.html") ? "grid" : location.pathname.toLowerCase().endsWith("/wander.html") ? "paths" : "";
+const requestedMode = new URLSearchParams(location.search).get("mode");
+let currentView = location.hash === "#about" ? "about-view" : (directMode || location.hash === "#archive") ? "archive-view" : "home-view";
 let whisper = createWhisper();
 let micVAD;
 let prepared = false;
@@ -81,7 +83,7 @@ const utteranceQueue = [];
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition;
 let liveTranscriptBase = "";
-let currentMode = "grid";
+let currentMode = directMode || (["globe", "grid", "paths"].includes(requestedMode) ? requestedMode : "grid");
 transcript.value = sessionStorage.getItem("shared-desires-note-draft") || "";
 copyButton.disabled = !transcript.value.trim();
 
@@ -99,8 +101,9 @@ function textFor(item) {
 }
 
 function imageFor(item) {
-  const candidate = item.imageUrl || item.image?.large?.url || item.image?.display?.url || item.image?.original?.url || item.image?.url || item.image;
-  return typeof candidate === "string" && /^https:\/\//i.test(candidate) || typeof candidate === "string" && candidate.startsWith("data:image/") ? candidate : "";
+  const image = item.image;
+  const candidates = [item.imageUrl, image?.large?.url, image?.large?.src, image?.medium?.url, image?.medium?.src, image?.small?.url, image?.small?.src, image?.square?.url, image?.square?.src, image?.display?.url, image?.display?.src, image?.original?.url, image?.original?.src, image?.src, image?.url, image, item.src, item.cover_url, item.thumbnail?.url, item.thumbnail, item.preview_image?.url, item.preview_image, item.metadata?.image_url];
+  return candidates.find(candidate => typeof candidate === "string" && (/^https:\/\//i.test(candidate) || candidate.startsWith("data:image/"))) || "";
 }
 
 function audioFor(item) {
@@ -255,7 +258,7 @@ function renderArchive(items) {
     image.className = "desire-image";
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
-    image.loading = "lazy";
+    image.loading = "eager";
     card.append(image);
     const meta = document.createElement("span");
     meta.className = "card-meta";
@@ -277,12 +280,24 @@ function renderArchive(items) {
       cruiseOffset += cruiseHeights[index] + cruiseGap;
     });
   }
-  const pixCount = orbitItems.length ? Math.max(36, Math.min(120, orbitItems.length * 3)) : 0;
+  const pixRingCount = 3;
+  const pixCount = orbitItems.length ? Math.max(12, orbitItems.length * pixRingCount) : 0;
+  const pixItemsPerRing = pixCount ? Math.ceil(pixCount / pixRingCount) : 0;
   Array.from({ length: pixCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
     const globeImage = document.createElement("span");
     globeImage.className = "globe-note globe-image";
     globeImage.style.setProperty("--pix-depth", String(.35 + (index % 5) * .16));
     globeImage.style.setProperty("--pix-tilt", `${((index * 17) % 7) - 3}deg`);
+    const orbitRing = Math.floor(index / pixItemsPerRing);
+    const orbitSlot = index % pixItemsPerRing;
+    const orbitAngle = orbitSlot * 360 / pixItemsPerRing + orbitRing % 2 * 180 / pixItemsPerRing;
+    const orbitRadius = Math.min(Math.min(window.innerWidth, window.innerHeight) * .2, 200) + orbitRing * 55;
+    const orbitTileSize = Math.max(42, Math.min(128, 1800 / pixItemsPerRing));
+    globeImage.style.setProperty("--orbit-angle", `${orbitAngle}deg`);
+    globeImage.style.setProperty("--orbit-counter-angle", `${-orbitAngle}deg`);
+    globeImage.style.setProperty("--orbit-offset", `${-orbitRadius}px`);
+    globeImage.style.setProperty("--orbit-tile-size", `${orbitTileSize}px`);
+    globeImage.style.setProperty("--orbit-opacity", String(1 - orbitRing * .14));
     const image = document.createElement("img");
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
@@ -314,7 +329,11 @@ async function loadArchive() {
           if (imageUrl) items.push({ id: block.id, imageUrl, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, source: "are.na" });
           continue;
         }
-        if (block.type !== "Text") continue;
+        if (block.type !== "Text") {
+          const imageUrl = imageFor(block);
+          if (imageUrl) items.push({ id: block.id, imageUrl, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, source: "are.na" });
+          continue;
+        }
         const text = block.content?.plain || block.content?.markdown || "";
         if (text.trim()) items.push({ id: block.id, text, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, imageUrl: imageFor(block), audioUrl: audioFor(block), attachments: block.attachments, attachment: block.attachment, file: block.file, source: "are.na" });
       }
@@ -602,6 +621,12 @@ function setMode(mode) {
   updateCollectionScene();
 }
 
+function navigateToMode(mode) {
+  if (mode === "grid") window.location.href = "cruise.html";
+  else if (mode === "paths") window.location.href = "wander.html";
+  else window.location.href = "index.html?mode=globe#archive";
+}
+
 function showView(viewId, pushHistory = true) {
   currentView = viewId;
   homeView.hidden = viewId !== "home-view";
@@ -806,10 +831,9 @@ function disintegrateShareText() {
 }
 
 function updateCollectionScene() {
-  globe.querySelectorAll(".globe-image").forEach(image => {
-    image.style.setProperty("--pix-x", "0px");
-    image.style.setProperty("--pix-y", "0px");
-  });
+  const scrollRange = Math.max(1, globeMode.offsetHeight - window.innerHeight);
+  const progress = clamp(-globeMode.getBoundingClientRect().top / scrollRange, 0, 1);
+  globe.style.setProperty("--pix-scroll-angle", `${progress * 720}deg`);
 }
 
 const globeSpace = document.querySelector("#globe-space");
@@ -827,7 +851,12 @@ globeSpace.addEventListener("pointermove", event => {
     });
   });
 });
-globeSpace.addEventListener("pointerleave", updateCollectionScene);
+globeSpace.addEventListener("pointerleave", () => {
+  globe.querySelectorAll(".globe-image").forEach(image => {
+    image.style.setProperty("--pix-x", "0px");
+    image.style.setProperty("--pix-y", "0px");
+  });
+});
 window.addEventListener("scroll", () => {
   if (currentView === "home-view" && window.scrollY > 0) homeView.classList.add("is-entering");
   updateCollectionScene();
@@ -843,6 +872,8 @@ resizeParticleCanvases();
 
 history.replaceState({ viewId: currentView }, "", location.href);
 siteFooter.hidden = false;
+if (currentView !== "home-view") showView(currentView, false);
+if (directMode) document.title = `${directMode === "grid" ? "Cruise" : "Wander"} | Undress Your Desire`;
 themeToggle.addEventListener("click", () => setNightMode(!document.body.classList.contains("night-mode")));
 try {
   setNightMode(localStorage.getItem("undress-your-desire-theme") === "night");
@@ -857,8 +888,8 @@ noteDetailDialog.addEventListener("close", () => {
   noteDetailAudio.pause();
   noteDetailAudio.removeAttribute("src");
 });
-document.querySelectorAll(".collection-trigger").forEach(button => button.addEventListener("click", () => { setMode("grid"); showView("archive-view"); }));
-document.querySelectorAll(".mode-nav [data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+document.querySelectorAll(".collection-trigger").forEach(button => button.addEventListener("click", () => navigateToMode("grid")));
+document.querySelectorAll(".mode-nav [data-mode]").forEach(button => button.addEventListener("click", () => navigateToMode(button.dataset.mode)));
 document.querySelectorAll(".about-trigger").forEach(button => button.addEventListener("click", () => showView("about-view")));
 window.__desiredPathsNavigationReady = true;
 window.addEventListener("popstate", event => showView(event.state?.viewId || "home-view", false));
