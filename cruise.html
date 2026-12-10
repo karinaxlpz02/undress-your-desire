@@ -69,16 +69,15 @@
           <label for="consent-email">Email</label>
           <input id="consent-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
           <div class="compensation-fields" id="compensation-fields" hidden>
-            <label for="consent-address">Mailing address</label>
-            <input id="consent-address" name="address" autocomplete="street-address" placeholder="Your mailing address">
-            <label for="consent-payment-method">Payment method</label>
+            <label for="consent-payment-username">Username</label>
+            <input id="consent-payment-username" name="payment-username" autocomplete="off" placeholder="Your username">
+            <label for="consent-payment-method">Payment option (optional)</label>
             <select id="consent-payment-method" name="payment-method">
-              <option value="">Choose Venmo or PayPal</option>
+              <option value="">No preference</option>
               <option value="venmo">Venmo</option>
               <option value="paypal">PayPal</option>
+              <option value="neither">Neither</option>
             </select>
-            <label for="consent-payment-username" id="consent-payment-username-label">Venmo or PayPal username</label>
-            <input id="consent-payment-username" name="payment-username" autocomplete="off" placeholder="Your Venmo or PayPal username">
           </div>
         </div>
         <div class="consent-actions">
@@ -138,6 +137,6 @@
     </dialog>
   </main>
   <script src="nav-fallback.js?v=18"></script>
-  <script type="module" src="assets/js/app.js?v=70"></script>
+  <script type="module" src="assets/js/app.js?v=71"></script>
 </body>
 </html>
