@@ -382,6 +382,8 @@ button:hover { text-decoration: none; }
 .path-note { position: absolute; top: 0; left: 50%; width: min(54rem, 62vw); max-width: 78vw; margin: 0 !important; line-height: 1.3; animation: cruise-spiral var(--cruise-duration, 48s) linear infinite; animation-delay: var(--cruise-delay, 0s); will-change: transform; }
 .path-note { padding: 0; border: 0; background: transparent; color: inherit; font-family: inherit; font-weight: inherit; text-align: center; cursor: pointer; }
 .path-note:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.note-open-trigger { display: inline; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; }
+.note-open-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .note-detail-dialog { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; display: none; place-items: center; overflow: hidden; margin: 0; padding: 0; border: 0; background: #F6F6F5; color: #55499E; }
 .note-detail-dialog[open] { display: grid; }
 .note-detail-dialog::backdrop { background: rgba(20, 18, 34, .72); }

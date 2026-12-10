@@ -218,8 +218,12 @@ function renderArchive(items) {
     const card = document.createElement("article");
     card.className = "desire-card";
     if (text) {
-      const content = document.createElement("span");
+      const content = document.createElement("button");
+      content.type = "button";
+      content.className = "note-open-trigger";
       content.textContent = text;
+      content.setAttribute("aria-label", `Open note: ${text}`);
+      content.addEventListener("click", () => openNoteDetails(item));
       card.append(content);
     }
     const cardImage = imageFor(item);
