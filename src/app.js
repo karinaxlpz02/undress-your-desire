@@ -56,6 +56,8 @@ const consentName = document.querySelector("#consent-name");
 const consentEmail = document.querySelector("#consent-email");
 const consentPaymentMethod = document.querySelector("#consent-payment-method");
 const consentPaymentUsername = document.querySelector("#consent-payment-username");
+const compensationNote = document.querySelector("#compensation-note");
+const consentPaymentNote = document.querySelector("#consent-payment-note");
 const consentOptions = document.querySelector("#consent-options");
 const consentOptionList = document.querySelector("#consent-option-list");
 const consentContinue = document.querySelector("#consent-continue");
@@ -959,11 +961,12 @@ function openShareDialog() {
 }
 function openConsent() {
   consentStep = 1;
-  consentIdentity = { name: "", email: "", paymentMethod: "", paymentUsername: "", participation: "", royalty: "" };
+  consentIdentity = { name: "", email: "", paymentMethod: "", paymentUsername: "", paymentNote: "", participation: "", royalty: "" };
   consentName.value = "";
   consentEmail.value = "";
   consentPaymentMethod.value = "";
   consentPaymentUsername.value = "";
+  consentPaymentNote.value = "";
   renderConsentStep();
   showView("consent-view");
 }
@@ -1004,10 +1007,12 @@ function renderConsentStep() {
   }
   consentFields.hidden = consentStep !== 3;
   compensationFields.hidden = consentStep !== 3 || !compensationRequested;
+  compensationNote.hidden = consentStep !== 3 || !compensationRequested || consentIdentity.paymentMethod !== "neither";
   consentName.value = consentIdentity.name;
   consentEmail.value = consentIdentity.email;
   consentPaymentMethod.value = consentIdentity.paymentMethod;
   consentPaymentUsername.value = consentIdentity.paymentUsername;
+  consentPaymentNote.value = consentIdentity.paymentNote;
   consentContinue.hidden = consentStep === 3;
   consentContinue.textContent = "Continue";
   consentContinue.disabled = consentStep <= 2 && !consentIdentity[consentStep === 1 ? "participation" : "royalty"];
@@ -1028,15 +1033,19 @@ consentShare.addEventListener("click", () => {
     name: consentName.value.trim(),
     email: consentEmail.value.trim(),
     paymentMethod: compensationRequested ? consentPaymentMethod.value : "",
-    paymentUsername: compensationRequested ? consentPaymentUsername.value.trim() : ""
+    paymentUsername: compensationRequested ? consentPaymentUsername.value.trim() : "",
+    paymentNote: compensationRequested && consentPaymentMethod.value === "neither" ? consentPaymentNote.value.trim() : ""
   };
   showView("share-view");
   openShareDialog();
 });
-for (const [input, key] of [[consentName, "name"], [consentEmail, "email"], [consentPaymentMethod, "paymentMethod"], [consentPaymentUsername, "paymentUsername"]]) {
+for (const [input, key] of [[consentName, "name"], [consentEmail, "email"], [consentPaymentMethod, "paymentMethod"], [consentPaymentUsername, "paymentUsername"], [consentPaymentNote, "paymentNote"]]) {
   input.addEventListener("input", () => { consentIdentity[key] = input.value; });
 }
-consentPaymentMethod.addEventListener("change", () => { consentIdentity.paymentMethod = consentPaymentMethod.value; });
+consentPaymentMethod.addEventListener("change", () => {
+  consentIdentity.paymentMethod = consentPaymentMethod.value;
+  compensationNote.hidden = consentStep !== 3 || consentIdentity.royalty !== "receive" || consentIdentity.paymentMethod !== "neither";
+});
 document.querySelector("#consent-back").addEventListener("click", () => {
   if (consentStep > 1) {
     consentStep -= 1;

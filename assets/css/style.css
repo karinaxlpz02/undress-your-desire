@@ -226,6 +226,8 @@ body { color: #55499E; }
 .consent-fields[hidden] { display: none; }
 .compensation-fields { display: grid; gap: .45rem; margin-top: .9rem; }
 .compensation-fields[hidden] { display: none; }
+.compensation-note { display: grid; gap: .45rem; }
+.compensation-note[hidden] { display: none; }
 .consent-fields input, .consent-fields select { width: 100%; margin-bottom: .75rem; padding: .5rem .25rem; border: 0; border-bottom: 1px solid #55499E; border-radius: 0; outline-color: #55499E; background: transparent; color: inherit; font: inherit; }
 .consent-actions { display: flex; gap: .75rem; margin-top: 2rem; }
 .consent-actions { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(2rem, env(safe-area-inset-bottom)); left: max(1.25rem, env(safe-area-inset-left)); justify-content: center; margin: 0 auto; }
