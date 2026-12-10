@@ -38127,7 +38127,7 @@ async function dt() {
         }
         t = o.meta?.next_page || null;
       }
-      Se([...Me(), ...e]), Ne.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${X}, ${tt}).`;
+      Se([...Me(), ...e]), Ne.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · Whisper fallback (${X}, ${tt}).`;
     } catch {
       const e = [
         "Chronically online.",
@@ -38172,7 +38172,7 @@ async function Fe() {
             l && (n.results[i].isFinal ? r : o).push(l);
           }
           const s = r.join(" "), a = o.join(" ");
-          m.value = [xe, s, a].filter(Boolean).join(" "), A.disabled = !m.value.trim(), a ? w("Listening · words appear as you speak", !0) : s && (T.textContent = "Your words are appearing live. You can edit or copy them.");
+          m.value = [xe, s, a].filter(Boolean).join(" "), A.disabled = !m.value.trim(), a ? w("Your words are appearing as you speak.", !0) : s && (T.textContent = "Your words are appearing live. You can edit or copy them.");
         }, g.onerror = (n) => {
           n.error !== "aborted" && n.error !== "no-speech" && w(`Live transcription error: ${n.error}. Try again or use a supported browser.`);
         }, g.onend = () => {
@@ -38185,15 +38185,15 @@ async function Fe() {
             try {
               g.start();
             } catch {
-              w("Listening · words appear as you speak", !0);
+              w("Speak to add words.", !0);
             }
         };
       }
-      xe = m.value.trim(), k = !0, g.start(), C.disabled = !0, S.disabled = !1, w("Listening · words appear as you speak", !0);
+      xe = m.value.trim(), k = !0, g.start(), C.disabled = !0, S.disabled = !1, w("Speak to add words.", !0);
       return;
     }
     if (!lt && !await cn() || e !== oe || (B || (B = await window.vad.MicVAD.new({
-      onSpeechStart: () => w("Listening · speak and pause to see each phrase", !0),
+      onSpeechStart: () => w("Speech detected · pause to see your words", !0),
       onSpeechEnd: un,
       onnxWASMBasePath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${jt}/dist/`,
       baseAssetPath: `https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@${$t}/dist/`,
@@ -38204,13 +38204,13 @@ async function Fe() {
       preSpeechPadMs: 160,
       minSpeechMs: 120
     })), e !== oe)) return;
-    B.start(), k = !0, C.disabled = !0, S.disabled = !1, w("Listening · pause between phrases to see the transcript", !0);
+    B.start(), k = !0, C.disabled = !0, S.disabled = !1, w("Microphone active · pause between phrases to see your words", !0);
   } catch (t) {
     k = !1, C.disabled = !1, S.disabled = !0, w(t instanceof Error ? t.message : "Could not start the microphone.");
   }
 }
 function un(e) {
-  ue.push({ id: ++on, audio: e, revision: Z }), k && w("Listening · transcribing your last phrase…", !0), ht();
+  ue.push({ id: ++on, audio: e, revision: Z }), k && w("Transcribing your last phrase…", !0), ht();
 }
 async function ht() {
   if (!ge) {
@@ -38222,7 +38222,7 @@ async function ht() {
         const t = await Ie.transcribePCM(e.audio).collect();
         if (e.revision !== Z) continue;
         const n = t.map((r) => r.text.trim()).filter(Boolean).join(" ").trim();
-        n && (m.value = `${m.value.trim()}${m.value.trim() ? " " : ""}${n}`, A.disabled = !1, T.textContent = "Your words are transcribed on this device."), w(k ? "Listening · pause between phrases to see the transcript" : "Recording finished. Your transcript is ready.", k);
+        n && (m.value = `${m.value.trim()}${m.value.trim() ? " " : ""}${n}`, A.disabled = !1, T.textContent = "Your words are transcribed."), w(k ? "Microphone active · pause between phrases to see your words" : "Recording finished. Your transcript is ready.", k);
       }
     } catch (e) {
       w(e instanceof Error ? e.message : "Could not transcribe that phrase.", k);
@@ -38257,7 +38257,7 @@ async function mn() {
   A.disabled = !0, T.textContent = "Your note is dissolving into the collection…", await xn();
   try {
     const r = Me();
-    r.unshift(n), localStorage.setItem("shared-desires-website-notes", JSON.stringify(r)), Se([...r, ...F.filter((o) => !String(o.id || "").startsWith("website-"))]), T.textContent = "Your note has been added to this website’s collection on this device.", m.value = "", m.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), mt();
+    r.unshift(n), localStorage.setItem("shared-desires-website-notes", JSON.stringify(r)), Se([...r, ...F.filter((o) => !String(o.id || "").startsWith("website-"))]), T.textContent = "Your note has been added to this website’s collection.", m.value = "", m.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), mt();
   } catch {
     m.classList.remove("is-disintegrating"), T.textContent = "This browser could not save the note. Check available site storage and try again.", A.disabled = !1;
   }

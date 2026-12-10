@@ -337,7 +337,7 @@ async function loadArchive() {
       page = result.meta?.next_page || null;
     }
     renderArchive([...websiteNotes(), ...items]);
-    connectionNote.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${modelName}, ${modelSize}).`;
+    connectionNote.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · Whisper fallback (${modelName}, ${modelSize}).`;
   } catch {
     const previewNotes = [
       "Chronically online.",
@@ -402,7 +402,7 @@ async function startRecording() {
           const interimText = interimParts.join(" ");
           transcript.value = [liveTranscriptBase, finalText, interimText].filter(Boolean).join(" ");
           copyButton.disabled = !transcript.value.trim();
-          if (interimText) setStatus("Listening · words appear as you speak", true);
+          if (interimText) setStatus("Your words are appearing as you speak.", true);
           else if (finalText) shareMessage.textContent = "Your words are appearing live. You can edit or copy them.";
         };
         recognition.onerror = event => {
@@ -422,7 +422,7 @@ async function startRecording() {
           try {
             recognition.start();
           } catch {
-            setStatus("Listening · words appear as you speak", true);
+            setStatus("Speak to add words.", true);
           }
         };
       }
@@ -431,14 +431,14 @@ async function startRecording() {
       recognition.start();
       startButton.disabled = true;
       stopButton.disabled = false;
-      setStatus("Listening · words appear as you speak", true);
+      setStatus("Speak to add words.", true);
       return;
     }
     if (!prepared && !(await prepareModel())) return;
     if (request !== recordingRequest) return;
     if (!micVAD) {
       micVAD = await window.vad.MicVAD.new({
-        onSpeechStart: () => setStatus("Listening · speak and pause to see each phrase", true),
+        onSpeechStart: () => setStatus("Speech detected · pause to see your words", true),
         onSpeechEnd: handleSpeechEnd,
         onnxWASMBasePath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVersion}/dist/`,
         baseAssetPath: `https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@${vadVersion}/dist/`,
@@ -455,7 +455,7 @@ async function startRecording() {
     listening = true;
     startButton.disabled = true;
     stopButton.disabled = false;
-    setStatus("Listening · pause between phrases to see the transcript", true);
+    setStatus("Microphone active · pause between phrases to see your words", true);
   } catch (error) {
     listening = false;
     startButton.disabled = false;
@@ -466,7 +466,7 @@ async function startRecording() {
 
 function handleSpeechEnd(audio) {
   utteranceQueue.push({ id: ++utteranceNumber, audio, revision: transcriptRevision });
-  if (listening) setStatus("Listening · transcribing your last phrase…", true);
+  if (listening) setStatus("Transcribing your last phrase…", true);
   void processUtterances();
 }
 
@@ -483,9 +483,9 @@ async function processUtterances() {
       if (text) {
         transcript.value = `${transcript.value.trim()}${transcript.value.trim() ? " " : ""}${text}`;
         copyButton.disabled = false;
-        shareMessage.textContent = "Your words are transcribed on this device.";
+        shareMessage.textContent = "Your words are transcribed.";
       }
-      setStatus(listening ? "Listening · pause between phrases to see the transcript" : "Recording finished. Your transcript is ready.", listening);
+      setStatus(listening ? "Microphone active · pause between phrases to see your words" : "Recording finished. Your transcript is ready.", listening);
     }
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Could not transcribe that phrase.", listening);
@@ -562,7 +562,7 @@ async function shareNote() {
     notes.unshift(note);
     localStorage.setItem("shared-desires-website-notes", JSON.stringify(notes));
     renderArchive([...notes, ...collectionItems.filter(item => !String(item.id || "").startsWith("website-"))]);
-    shareMessage.textContent = "Your note has been added to this website’s collection on this device.";
+    shareMessage.textContent = "Your note has been added to this website’s collection.";
     transcript.value = "";
     transcript.classList.remove("is-disintegrating");
     sessionStorage.removeItem("shared-desires-note-draft");
