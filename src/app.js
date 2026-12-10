@@ -62,6 +62,8 @@ let collectionItems = [];
 let archiveLoaded = false;
 const pathParticleGroups = new Set();
 let pixPointerFrame = 0;
+let pixAngle = 0;
+let pixLastTouchY = null;
 let pathParticleFrame = 0;
 let pathPixelRatio = 1;
 let sharePixelRatio = 1;
@@ -288,7 +290,7 @@ function renderArchive(items) {
     });
   }
   const pixCount = orbitItems.length;
-  globe.style.setProperty("--pix-scroll-angle", "0deg");
+  pixAngle = 0;
   const ringCount = Math.max(1, Math.round(Math.sqrt(pixCount / 2)));
   const ringWeights = Array.from({ length: ringCount }, (_, ring) => {
     const latitude = 90 - (ring + .5) * 180 / ringCount;
@@ -322,7 +324,8 @@ function renderArchive(items) {
     const image = document.createElement("img");
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
-    image.loading = "lazy";
+    image.loading = "eager";
+    image.decoding = "async";
     globeImage.append(image);
     globe.append(globeImage);
   });
@@ -854,12 +857,33 @@ function disintegrateShareText() {
 }
 
 function updateCollectionScene() {
-  const scrollRange = Math.max(1, globeMode.offsetHeight - window.innerHeight);
-  const progress = clamp(-globeMode.getBoundingClientRect().top / scrollRange, 0, 1);
-  globe.style.setProperty("--pix-scroll-angle", `${progress * 720}deg`);
+  globe.style.setProperty("--pix-scroll-angle", `${pixAngle}deg`);
+  document.querySelector("#collection-scene").style.setProperty("--pix-background-angle", `${pixAngle * .01}deg`);
 }
 
 const globeSpace = document.querySelector("#globe-space");
+function rotatePixWithScroll(distance) {
+  if (currentMode !== "globe" || currentView !== "archive-view") return;
+  pixAngle += distance * .36;
+  updateCollectionScene();
+}
+globeSpace.addEventListener("wheel", event => {
+  if (currentMode !== "globe" || currentView !== "archive-view") return;
+  event.preventDefault();
+  const pixels = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? event.deltaY * window.innerHeight : event.deltaY;
+  rotatePixWithScroll(pixels);
+}, { passive: false });
+globeSpace.addEventListener("touchstart", event => {
+  if (currentMode === "globe" && currentView === "archive-view") pixLastTouchY = event.touches[0]?.clientY ?? null;
+}, { passive: true });
+globeSpace.addEventListener("touchmove", event => {
+  if (currentMode !== "globe" || currentView !== "archive-view" || pixLastTouchY === null) return;
+  event.preventDefault();
+  const nextY = event.touches[0]?.clientY;
+  if (typeof nextY === "number") rotatePixWithScroll(pixLastTouchY - nextY);
+  pixLastTouchY = nextY ?? pixLastTouchY;
+}, { passive: false });
+globeSpace.addEventListener("touchend", () => { pixLastTouchY = null; }, { passive: true });
 globeSpace.addEventListener("pointermove", event => {
   if (event.pointerType === "touch" || pixPointerFrame) return;
   pixPointerFrame = requestAnimationFrame(() => {
