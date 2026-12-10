@@ -181,7 +181,8 @@ body { color: #55499E; }
 }
 .archive-view { min-height: 100svh; padding: 0 0 1rem; background: var(--page-bg); }
 .mode-nav { position: sticky; top: 0; min-height: 3rem; justify-content: space-between; gap: 1rem; padding: .8rem var(--gutter) .5rem; background: var(--page-bg); }
-.mode-nav button { min-height: 0; padding: 6px 12px 7px; border: 1px solid #55499E; border-radius: 2px; background: var(--page-bg); color: #55499E; font-size: .65rem; line-height: 1; }
+.mode-nav { justify-content: center; gap: 20px; }
+.mode-nav button { min-height: 0; padding: 6px 8px 7px; border: 1px solid #55499E; border-radius: 2px; background: var(--page-bg); color: #55499E; font-size: .65rem; line-height: 1; }
 .mode-nav button[aria-pressed="true"] { text-decoration: none; background: transparent; color: #55499E; }
 .archive.grid-field { display: block; width: 100%; max-width: none; column-count: 3; column-gap: 40px; padding: .25rem var(--gutter) 120px; }
 .grid-field .desire-card { display: inline-block; width: 100%; max-width: none !important; margin: 0 0 2.4rem !important; padding: 0; break-inside: avoid; color: #55499E; text-align: left !important; font-size: 10px; line-height: 1.06; letter-spacing: -.035em; }
@@ -282,14 +283,14 @@ html, body, main,
 }
 
 @media (max-width: 680px) {
-  :root { --gutter: 10px; }
+  :root { --gutter: 20px; }
   .globe-image { width: clamp(5.5rem, 35vw, 9rem); }
   .archive.grid-field { column-count: 3; column-gap: 40px; padding-right: 10px; padding-left: 10px; }
   .grid-field .desire-card { font-size: 9px; }
-  .mode-nav { gap: .75rem; }
+  .mode-nav { gap: 20px; padding-right: max(var(--gutter), env(safe-area-inset-right)); padding-left: max(var(--gutter), env(safe-area-inset-left)); }
   .mode-nav button { padding-right: 10px; padding-left: 10px; }
   .welcome h1 { font-size: clamp(2.2rem, 11vw, 2.7rem); }
-  .bottom-bar { min-height: 4.25rem; padding-bottom: 10px; }
+  .bottom-bar { min-height: 4.25rem; padding: 0 max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left)); }
   .share-dialog { width: 100vw; height: 100svh; }
 }
 
@@ -373,6 +374,22 @@ button:hover { text-decoration: none; }
 .paths-mode { height: calc(100svh - 3rem); min-height: 32rem; overflow: hidden; padding: 0; }
 .paths-field { position: relative; display: block; width: 100%; height: 100%; min-height: 32rem; overflow: hidden; padding: 0; }
 .path-note { position: absolute; top: 0; left: 50%; width: min(54rem, 62vw); max-width: 78vw; margin: 0 !important; line-height: 1.3; animation: cruise-spiral var(--cruise-duration, 48s) linear infinite; animation-delay: var(--cruise-delay, 0s); will-change: transform; }
+.path-note { padding: 0; border: 0; background: transparent; color: inherit; font-family: inherit; font-weight: inherit; text-align: center; cursor: pointer; }
+.path-note:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.note-detail-dialog { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; display: none; place-items: center; overflow: hidden; margin: 0; padding: 0; border: 0; background: #F6F6F5; color: #55499E; }
+.note-detail-dialog[open] { display: grid; }
+.note-detail-dialog::backdrop { background: rgba(20, 18, 34, .72); }
+.note-detail-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.note-detail-image[hidden] { display: none; }
+.note-detail-dialog.has-image::before { position: absolute; z-index: 1; inset: 0; content: ""; background: linear-gradient(180deg, rgba(20, 18, 34, .48), rgba(20, 18, 34, .25) 45%, rgba(20, 18, 34, .62)); }
+.note-detail-close { position: absolute; z-index: 3; top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); padding: 7px 12px; border: 1px solid currentColor; border-radius: 2px; background: #F6F6F5; color: #55499E; font: inherit; font-size: .8rem; cursor: pointer; }
+.note-detail-content { position: relative; z-index: 2; width: min(100%, 72rem); max-height: 100%; overflow-y: auto; padding: clamp(5rem, 12vh, 8rem) max(24px, env(safe-area-inset-left)) max(3rem, env(safe-area-inset-bottom)); color: #55499E; text-align: center; }
+.note-detail-dialog.has-image .note-detail-content { color: #fff; }
+.note-detail-meta { margin: 0 0 clamp(1.5rem, 5vh, 3rem); font-size: clamp(.8rem, 1.5vw, 1.1rem); line-height: 1.3; }
+.note-detail-text { margin: 0 auto; overflow-wrap: anywhere; font-size: clamp(2rem, 7vw, 6rem); line-height: 1.08; letter-spacing: -.035em; }
+.note-detail-audio { display: block; width: min(100%, 34rem); margin: 2.5rem auto 0; }
+.note-detail-audio[hidden] { display: none; }
+.note-detail-close:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 @keyframes cruise-spiral {
   0% { transform: translate3d(-50%, var(--cruise-top, -125vh), 0) rotate(-4deg); }
   25% { transform: translate3d(calc(-50% + min(17vw, 13rem)), var(--cruise-quarter-top, -62.5vh), 0) rotate(0deg); }
@@ -385,3 +402,10 @@ button:hover { text-decoration: none; }
   .paths-mode, .paths-field { height: auto; min-height: 100svh; overflow: visible; }
   #globe .globe-image { transition: none; }
 }
+
+body.night-mode { --page-bg: #55499E; --text-ink: #F6F6F5; --pink: #F6F6F5; --line: #F6F6F5; color: var(--text-ink) !important; background-color: var(--page-bg) !important; }
+body.night-mode *, body.night-mode *::before, body.night-mode *::after { color: var(--text-ink) !important; border-color: var(--text-ink) !important; }
+body.night-mode, body.night-mode main, body.night-mode #home-view, body.night-mode #archive-view, body.night-mode #globe-mode, body.night-mode #grid-mode, body.night-mode #paths-mode, body.night-mode .collection-scene, body.night-mode .mode-nav, body.night-mode .archive, body.night-mode .paths-field, body.night-mode #about-view, body.night-mode #consent-view, body.night-mode #share-dialog, body.night-mode #note-detail-dialog { background-color: var(--page-bg) !important; }
+body.night-mode .mode-nav button, body.night-mode .bottom-bar button, body.night-mode .record-button, body.night-mode .note-detail-close { background-color: var(--page-bg) !important; }
+body.night-mode #note-detail-dialog.has-image .note-detail-content { color: #F6F6F5 !important; }
+body.night-mode #share-dialog::backdrop, body.night-mode #note-detail-dialog::backdrop { background-color: var(--page-bg); }

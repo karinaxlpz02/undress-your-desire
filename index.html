@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#F6F6F5">
   <title>Undress Your Desire</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=61">
+  <link rel="stylesheet" href="assets/css/style.css?v=62">
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.30/dist/bundle.min.js"></script>
 </head>
@@ -23,6 +23,7 @@
         <button type="button" data-mode="globe" aria-pressed="false">Pix</button>
         <button type="button" data-mode="grid" aria-pressed="true">Wander</button>
         <button type="button" data-mode="paths" aria-pressed="false">Cruise</button>
+        <button type="button" id="theme-toggle" aria-pressed="false">Night</button>
       </nav>
       <span class="sr-only" id="archive-count">—</span>
       <p class="sr-only" id="connection-note" role="status">The collection is available to browse. Live transcription is available in supported browsers.</p>
@@ -83,6 +84,16 @@
       <button class="about-trigger" id="about-trigger" type="button">Act of Vulnerability</button>
     </footer>
 
+    <dialog id="note-detail-dialog" class="note-detail-dialog" aria-labelledby="note-detail-text">
+      <img id="note-detail-image" class="note-detail-image" alt="" hidden>
+      <button id="note-detail-close" class="note-detail-close" type="button" aria-label="Close note">Close</button>
+      <div class="note-detail-content">
+        <p class="note-detail-meta"><span id="note-detail-location"></span><span aria-hidden="true"> · </span><time id="note-detail-date"></time></p>
+        <p id="note-detail-text" class="note-detail-text"></p>
+        <audio id="note-detail-audio" class="note-detail-audio" controls hidden></audio>
+      </div>
+    </dialog>
+
     <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
       <h1 class="sr-only" id="share-title">Share a note</h1>
       <div class="record-actions">
@@ -112,6 +123,6 @@
     </dialog>
   </main>
   <script src="nav-fallback.js?v=18"></script>
-  <script type="module" src="assets/js/app.js?v=58"></script>
+  <script type="module" src="assets/js/app.js?v=59"></script>
 </body>
 </html>

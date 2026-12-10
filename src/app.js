@@ -15,6 +15,13 @@ const consentView = document.querySelector("#consent-view");
 const siteFooter = document.querySelector("#site-footer");
 const archive = document.querySelector("#archive");
 const pathsField = document.querySelector("#paths-field");
+const themeToggle = document.querySelector("#theme-toggle");
+const noteDetailDialog = document.querySelector("#note-detail-dialog");
+const noteDetailImage = document.querySelector("#note-detail-image");
+const noteDetailText = document.querySelector("#note-detail-text");
+const noteDetailLocation = document.querySelector("#note-detail-location");
+const noteDetailDate = document.querySelector("#note-detail-date");
+const noteDetailAudio = document.querySelector("#note-detail-audio");
 const globeMode = document.querySelector("#globe-mode");
 const gridMode = document.querySelector("#grid-mode");
 const pathsMode = document.querySelector("#paths-mode");
@@ -93,6 +100,48 @@ function textFor(item) {
 function imageFor(item) {
   const candidate = item.imageUrl || item.image?.large?.url || item.image?.display?.url || item.image?.original?.url || item.image?.url || item.image;
   return typeof candidate === "string" && /^https:\/\//i.test(candidate) || typeof candidate === "string" && candidate.startsWith("data:image/") ? candidate : "";
+}
+
+function audioFor(item) {
+  const audioExtension = /\.(mp3|wav|ogg|m4a|aac|webm)(?:$|[?#])/i;
+  const candidates = [item.audioUrl, item.audio, item.audio_file, item.attachment, item.file, ...(Array.isArray(item.attachments) ? item.attachments : [])];
+  for (const candidate of candidates) {
+    const url = typeof candidate === "string" ? candidate : candidate?.url || candidate?.src || candidate?.download_url;
+    if (typeof url !== "string" || !/^https:\/\//i.test(url) && !/^data:audio\//i.test(url)) continue;
+    const type = typeof candidate === "object" ? candidate.mime_type || candidate.content_type || candidate.type || "" : "";
+    if (candidate === item.audioUrl || candidate === item.audio || /^audio\//i.test(type) || /^audio$/i.test(type) || audioExtension.test(url) || /^data:audio\//i.test(url)) return url;
+  }
+  return "";
+}
+
+function openNoteDetails(item) {
+  noteDetailText.textContent = textFor(item).trim();
+  noteDetailLocation.textContent = noteLocation(item);
+  noteDetailDate.textContent = noteTime(item);
+  const imageUrl = imageFor(item);
+  noteDetailDialog.classList.toggle("has-image", Boolean(imageUrl));
+  noteDetailImage.hidden = !imageUrl;
+  if (imageUrl) noteDetailImage.src = imageUrl;
+  else noteDetailImage.removeAttribute("src");
+  const audioUrl = audioFor(item);
+  noteDetailAudio.pause();
+  noteDetailAudio.hidden = !audioUrl;
+  noteDetailAudio.removeAttribute("src");
+  if (audioUrl) {
+    noteDetailAudio.src = audioUrl;
+    noteDetailAudio.load();
+  }
+  noteDetailDialog.showModal();
+}
+
+function setNightMode(enabled) {
+  document.body.classList.toggle("night-mode", enabled);
+  themeToggle.setAttribute("aria-pressed", String(enabled));
+  themeToggle.textContent = enabled ? "Day" : "Night";
+  document.querySelector('meta[name="theme-color"]').content = enabled ? "#55499E" : "#F6F6F5";
+  try {
+    localStorage.setItem("undress-your-desire-theme", enabled ? "night" : "day");
+  } catch {}
 }
 
 function noteLocation(item) {
@@ -177,10 +226,14 @@ function renderArchive(items) {
     card.append(meta);
     archive.append(card);
 
-    const pathText = textFor(pathItems[index]).trim();
-    const pathNote = document.createElement("p");
+    const pathItem = pathItems[index];
+    const pathText = textFor(pathItem).trim();
+    const pathNote = document.createElement("button");
+    pathNote.type = "button";
     pathNote.className = "path-note";
     pathNote.textContent = pathText;
+    pathNote.setAttribute("aria-label", `Open note: ${pathText}`);
+    pathNote.addEventListener("click", () => openNoteDetails(pathItem));
     pathNote.dataset.pathNote = "true";
     pathNote.style.setProperty("--cruise-duration", `${cruiseDuration}s`);
     pathsField.append(pathNote);
@@ -240,7 +293,7 @@ async function loadArchive() {
         }
         if (block.type !== "Text") continue;
         const text = block.content?.plain || block.content?.markdown || "";
-        if (text.trim()) items.push({ id: block.id, text, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, source: "are.na" });
+        if (text.trim()) items.push({ id: block.id, text, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, imageUrl: imageFor(block), audioUrl: audioFor(block), attachments: block.attachments, attachment: block.attachment, file: block.file, source: "are.na" });
       }
       page = result.meta?.next_page || null;
     }
@@ -767,6 +820,20 @@ resizeParticleCanvases();
 
 history.replaceState({ viewId: currentView }, "", location.href);
 siteFooter.hidden = false;
+themeToggle.addEventListener("click", () => setNightMode(!document.body.classList.contains("night-mode")));
+try {
+  setNightMode(localStorage.getItem("undress-your-desire-theme") === "night");
+} catch {
+  setNightMode(false);
+}
+document.querySelector("#note-detail-close").addEventListener("click", () => noteDetailDialog.close());
+noteDetailDialog.addEventListener("click", event => {
+  if (event.target === noteDetailDialog) noteDetailDialog.close();
+});
+noteDetailDialog.addEventListener("close", () => {
+  noteDetailAudio.pause();
+  noteDetailAudio.removeAttribute("src");
+});
 document.querySelectorAll(".collection-trigger").forEach(button => button.addEventListener("click", () => { setMode("grid"); showView("archive-view"); }));
 document.querySelectorAll(".mode-nav [data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
 document.querySelectorAll(".about-trigger").forEach(button => button.addEventListener("click", () => showView("about-view")));
