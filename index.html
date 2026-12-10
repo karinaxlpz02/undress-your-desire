@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#F6F6F5">
+  <title>Undress Your Desire</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=61">
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.30/dist/bundle.min.js"></script>
+</head>
+<body>
+  <main>
+    <section id="home-view" class="home-view" aria-label="Undress Your Desire homepage">
+      <div class="home-collection" id="home-collection" aria-hidden="true"></div>
+      <div class="welcome">
+        <h1><span>Undress</span><span>Your</span><span>Desire</span></h1>
+      </div>
+    </section>
+
+    <section id="archive-view" class="archive-view" aria-label="Desire archive" hidden>
+      <nav class="mode-nav" aria-label="Collection view">
+        <button type="button" data-mode="globe" aria-pressed="false">Pix</button>
+        <button type="button" data-mode="grid" aria-pressed="true">Wander</button>
+        <button type="button" data-mode="paths" aria-pressed="false">Cruise</button>
+      </nav>
+      <span class="sr-only" id="archive-count">—</span>
+      <p class="sr-only" id="connection-note" role="status">The collection is available to browse. Live transcription is available in supported browsers.</p>
+      <div class="collection-scroll mode-panel" id="globe-mode" hidden>
+        <div class="collection-scene" id="collection-scene">
+          <div class="globe-space" id="globe-space" aria-label="A rotating globe of desire notes. Drag to turn it, then scroll to move through the collection.">
+            <div class="globe" id="globe"></div>
+          </div>
+          <p class="globe-hint">move your cursor to explore</p>
+        </div>
+      </div>
+      <div id="grid-mode" class="mode-panel grid-mode">
+        <div id="archive" class="archive grid-field" aria-live="polite" aria-busy="true" aria-label="All notes in the collection"></div>
+      </div>
+      <div id="paths-mode" class="mode-panel paths-mode" hidden aria-label="Notes arranged in paths">
+        <div id="paths-field" class="paths-field"></div>
+        <canvas class="path-particles" id="path-particles" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="about-view" id="about-view" aria-labelledby="about-title" hidden>
+      <h1 class="about-title" id="about-title">Undress Your Desire</h1>
+      <div class="about-copy">
+        <p>This project is an act of vulnerability.</p>
+        <p>Undress Your Desire is an ongoing web experiment by Karina Lopez that explores desire, intimacy, and virtuality. It invites individuals to anonymously share a piece of themselves through a personal note on desire, contributing to a collective archive of intimacy.</p>
+        <p>The project questions how intimacy can emerge between strangers without physical proximity or the disclosure of one's identity. Rather than defining desire exclusively through sexuality, it embraces desire as an expression of our aliveness, encompassing our curiosities, fantasies, and longings.</p>
+        <p>With consent, these contributions may extend beyond the virtual space into physical and digital creative objects. Contributors have the option to receive a 5% royalty from each object sold that incorporates their words, as a symbolic gesture of reciprocity.</p>
+        <p>At its core, Undress Your Desire is a proposition for vulnerability and an invitation to recognize fragments of ourselves in the desires of others.</p>
+      </div>
+    </section>
+
+    <section class="consent-view" id="consent-view" aria-live="polite" hidden>
+      <div class="consent-content">
+        <p class="consent-step" id="consent-step-label">Undress Your Desire · 01</p>
+        <h1 id="consent-heading">Before you begin</h1>
+        <div class="consent-copy" id="consent-copy"></div>
+        <fieldset class="consent-options" id="consent-options" hidden>
+          <legend class="sr-only">Choose one</legend>
+          <div id="consent-option-list"></div>
+        </fieldset>
+        <div class="consent-fields" id="consent-fields" hidden>
+          <label for="consent-name">Name</label>
+          <input id="consent-name" name="name" autocomplete="name" placeholder="Your name" required>
+          <label for="consent-email">Email</label>
+          <input id="consent-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+        </div>
+        <div class="consent-actions">
+          <button class="record-button secondary" id="consent-back" type="button">Retrace</button>
+          <button class="record-button" id="consent-continue" type="button">Continue</button>
+          <button class="record-button" id="consent-share" type="button" hidden>Share</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar" id="site-footer">
+      <button class="collection-trigger" id="collection-trigger" type="button">Traces of Intimacy</button>
+      <button class="home-trigger" type="button">Undress Your Desire</button>
+      <button class="about-trigger" id="about-trigger" type="button">Act of Vulnerability</button>
+    </footer>
+
+    <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+      <h1 class="sr-only" id="share-title">Share a note</h1>
+      <div class="record-actions">
+        <button class="record-button" id="record-start" type="button">Spill the Tea</button>
+        <button class="record-button secondary" id="record-stop" type="button" disabled>pause</button>
+        <button class="record-button" id="record-clear" type="button">Erase the Tea</button>
+      </div>
+      <div class="share-details">
+        <label class="share-detail location-detail" for="note-location">Location
+          <span class="location-entry"><input id="note-location" type="text" value="Providence, USA" autocomplete="address-level2"><button class="record-button" id="detect-location" type="button">Use my location</button></span>
+        </label>
+        <label class="share-detail">Date <input id="note-date" type="text" readonly aria-readonly="true"></label>
+      </div>
+      <div class="writing-area"><label class="sr-only" for="transcript">Your note</label><textarea id="transcript" rows="5" placeholder="Your words will appear here as you speak…"></textarea></div>
+      <div class="image-upload">
+        <label class="record-button" for="note-image">Add an Image</label>
+        <input id="note-image" type="file" accept="image/*">
+        <span id="image-name" aria-live="polite">No image selected</span>
+        <img id="image-preview" alt="Selected image preview" hidden>
+        <button class="record-button" id="remove-image" type="button" hidden>Remove image</button>
+      </div>
+      <div class="share-status"><span id="record-status" aria-live="polite">Your microphone is off.</span><p class="share-message" id="share-message" role="status"></p></div>
+      <footer class="share-footer">
+        <div class="share-footer-actions"><button class="record-button" id="publish" type="button" disabled>Share the Tea</button><button class="record-button" id="return-collection" type="button">Retrace</button></div>
+      </footer>
+      <canvas class="share-particles" id="share-particles" aria-hidden="true"></canvas>
+    </dialog>
+  </main>
+  <script src="nav-fallback.js?v=18"></script>
+  <script type="module" src="assets/js/app.js?v=58"></script>
+</body>
+</html>

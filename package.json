@@ -1,0 +1,11 @@
+{
+  "name": "desired-paths",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:speech": "vite build --config vite.speech.config.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": { "browser-whisper": "2.0.0" },
+  "devDependencies": { "vite": "^7.3.1" }
+}
