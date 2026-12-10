@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#F6F6F5">
   <title>Undress Your Desire</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=67">
+  <link rel="stylesheet" href="assets/css/style.css?v=68">
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.30/dist/bundle.min.js"></script>
 </head>
@@ -106,7 +106,6 @@
         </label>
         <label class="share-detail">Date <input id="note-date" type="text" readonly aria-readonly="true"></label>
       </div>
-      <div class="writing-area"><label class="sr-only" for="transcript">Your note</label><textarea id="transcript" rows="5" placeholder="Your words will appear here as you speak…"></textarea></div>
       <div class="image-upload">
         <label class="record-button" for="note-image">Add an Image</label>
         <input id="note-image" type="file" accept="image/*">
@@ -114,14 +113,19 @@
         <img id="image-preview" alt="Selected image preview" hidden>
         <button class="record-button" id="remove-image" type="button" hidden>Remove image</button>
       </div>
+      <div class="writing-area"><label class="sr-only" for="transcript">Your note</label><textarea id="transcript" rows="5" placeholder="Your words will appear here as you speak…"></textarea></div>
       <div class="share-status"><span id="record-status" aria-live="polite">Your microphone is off.</span><p class="share-message" id="share-message" role="status"></p></div>
       <footer class="share-footer">
-        <div class="share-footer-actions"><button class="record-button" id="publish" type="button" disabled>Share the Tea</button><button class="record-button" id="return-collection" type="button">Retrace</button></div>
+        <div class="share-footer-actions"><button class="record-button" id="publish" type="button" disabled>Share the Tea</button></div>
+        <nav class="share-footer-navigation" aria-label="More pages">
+          <button class="record-button collection-trigger" type="button">Traces of Intimacy</button>
+          <button class="record-button about-trigger" type="button">Act of Vulnerability</button>
+        </nav>
       </footer>
       <canvas class="share-particles" id="share-particles" aria-hidden="true"></canvas>
     </dialog>
   </main>
   <script src="nav-fallback.js?v=18"></script>
-  <script type="module" src="assets/js/app.js?v=64"></script>
+  <script type="module" src="assets/js/app.js?v=65"></script>
 </body>
 </html>

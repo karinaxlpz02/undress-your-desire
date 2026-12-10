@@ -419,3 +419,12 @@ body.night-mode .mode-nav button, body.night-mode .bottom-bar button, body.night
 body.night-mode .consent-option input:checked { background-color: var(--text-ink) !important; box-shadow: inset 0 0 0 2px var(--page-bg) !important; }
 body.night-mode #note-detail-dialog.has-image .note-detail-content { color: #F6F6F5 !important; }
 body.night-mode #share-dialog::backdrop, body.night-mode #note-detail-dialog::backdrop { background-color: var(--page-bg); }
+
+/* Full-screen composer footer and controls. */
+.share-dialog[open] { position: fixed; inset: 0 !important; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; transform: none; border-radius: 0; padding: 0 max(var(--gutter), env(safe-area-inset-left)) 0 max(var(--gutter), env(safe-area-inset-right)); }
+.image-upload { padding-top: .25rem; padding-bottom: .25rem; }
+.share-footer { margin-top: auto; padding: .35rem 0 max(.65rem, env(safe-area-inset-bottom)); border-top: 0; }
+.share-footer-actions .record-button { margin: .15rem 0 .4rem; }
+.share-footer-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; width: min(100%, 36rem); margin: 0 auto; }
+.share-footer-navigation .record-button { width: 100%; margin: 0; padding-inline: .35rem; font-size: clamp(.55rem, 2.8vw, .72rem); line-height: 1.1; white-space: nowrap; }
+.consent-actions, .consent-actions.has-back { justify-content: center !important; gap: 20px; }

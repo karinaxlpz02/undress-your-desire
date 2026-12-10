@@ -885,9 +885,15 @@ noteDetailDialog.addEventListener("close", () => {
   noteDetailAudio.pause();
   noteDetailAudio.removeAttribute("src");
 });
-document.querySelectorAll(".collection-trigger").forEach(button => button.addEventListener("click", () => navigateToMode("grid")));
+document.querySelectorAll(".collection-trigger").forEach(button => button.addEventListener("click", () => {
+  if (shareDialog.open) shareDialog.close();
+  navigateToMode("grid");
+}));
 document.querySelectorAll(".mode-nav [data-mode]").forEach(button => button.addEventListener("click", () => navigateToMode(button.dataset.mode)));
-document.querySelectorAll(".about-trigger").forEach(button => button.addEventListener("click", () => showView("about-view")));
+document.querySelectorAll(".about-trigger").forEach(button => button.addEventListener("click", () => {
+  if (shareDialog.open) shareDialog.close();
+  showView("about-view");
+}));
 window.__desiredPathsNavigationReady = true;
 window.addEventListener("popstate", event => showView(event.state?.viewId || "home-view", false));
 document.querySelectorAll(".home-trigger").forEach(button => button.addEventListener("click", () => openConsent()));
@@ -928,11 +934,6 @@ function renderConsentStep() {
       input.checked = currentValue === value;
       input.addEventListener("change", () => {
         consentIdentity[name] = value;
-        if (name === "participation" && value === "no") {
-          consentStep = 2;
-          renderConsentStep();
-          return;
-        }
         consentContinue.disabled = false;
       });
       const text = document.createElement("span");
@@ -972,11 +973,6 @@ startButton.addEventListener("click", startRecording);
 stopButton.addEventListener("click", toggleRecording);
 clearButton.addEventListener("click", clearNote);
 copyButton.addEventListener("click", shareNote);
-document.querySelector("#return-collection").addEventListener("click", () => {
-  shareDialog.close();
-  setMode("grid");
-  showView("archive-view");
-});
 imageInput.addEventListener("change", async () => {
   const file = imageInput.files?.[0];
   if (!file) return;

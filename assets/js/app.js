@@ -3,18 +3,18 @@ class I extends Error {
     super(t), this.name = "BrowserWhisperError";
   }
 }
-class xt extends I {
+class kt extends I {
   constructor(t, n) {
     super(
       `Failed to load model "${t}". ` + (n instanceof Error ? n.message : String(n ?? ""))
     ), this.name = "ModelLoadError", n instanceof Error && (this.cause = n);
   }
 }
-function vt(e) {
-  return e.loadModelId ? new xt(e.loadModelId, new Error(e.message)) : new I(e.message);
+function xt(e) {
+  return e.loadModelId ? new kt(e.loadModelId, new Error(e.message)) : new I(e.message);
 }
-const ee = 48e4;
-class Tt {
+const te = 48e4;
+class vt {
   constructor(t) {
     this.onChunk = t;
   }
@@ -29,7 +29,7 @@ class Tt {
    * Emits complete 30-second chunks as soon as they are available.
    */
   push(t) {
-    for (this.buffer.push(t), this.bufferedSamples += t.length; this.bufferedSamples >= ee; ) {
+    for (this.buffer.push(t), this.bufferedSamples += t.length; this.bufferedSamples >= te; ) {
       const n = this.extractChunk(), r = this.consumedSamples / 16e3;
       this.consumedSamples += n.length, this.bufferedSamples -= n.length, this.onChunk({ samples: n, timestamp: r, duration: n.length / 16e3, final: !1 });
     }
@@ -42,11 +42,11 @@ class Tt {
   flush() {
     const t = this.extractAll(), n = this.consumedSamples / 16e3;
     if (t.length === 0) {
-      const o = new Float32Array(ee);
+      const o = new Float32Array(te);
       this.onChunk({ samples: o, timestamp: n, duration: 0, final: !0 });
       return;
     }
-    const r = new Float32Array(ee);
+    const r = new Float32Array(te);
     r.set(t), this.onChunk({ samples: r, timestamp: n, duration: t.length / 16e3, final: !0 });
   }
   // ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ class Tt {
   // ---------------------------------------------------------------------------
   /** Pull exactly CHUNK_SIZE samples from the head of the buffer */
   extractChunk() {
-    return this.extractN(ee);
+    return this.extractN(te);
   }
   /** Pull all remaining samples from the buffer */
   extractAll() {
@@ -71,7 +71,7 @@ class Tt {
     return n;
   }
 }
-function Pt(e) {
+function Tt(e) {
   if (e.length === 0) return new Float32Array(0);
   if (e.length === 1) return e[0];
   const t = e[0].length, n = new Float32Array(t), r = 1 / e.length;
@@ -82,7 +82,7 @@ function Pt(e) {
   }
   return n;
 }
-function Mt(e, t) {
+function Pt(e, t) {
   if (t === 16e3) return e;
   const n = t / 16e3, r = Math.round(e.length / n), o = new Float32Array(r);
   for (let s = 0; s < r; s++) {
@@ -9391,7 +9391,7 @@ function Ge(t) {
   self.postMessage(t);
 }
 `, ze = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", We], { type: "text/javascript;charset=utf-8" });
-function St(e) {
+function Mt(e) {
   let t;
   try {
     if (t = ze && (self.URL || self.webkitURL).createObjectURL(ze), !t) throw "";
@@ -37415,9 +37415,9 @@ function Qe(e) {
     );
   }
 }
-let Ct = 0;
+let St = 0;
 function Xe() {
-  return ++Ct;
+  return ++St;
 }
 class Ke {
   decoderWorker;
@@ -37427,7 +37427,7 @@ class Ke {
   terminated = !1;
   runId = Xe();
   constructor(t, n = {}) {
-    this.callbacks = t, this.decoderWorker = new St(), this.whisperWorker = n.whisperWorker ?? new Qe(), this.ownsWhisperWorker = !n.whisperWorker, this.whisperWorker.onmessage = (r) => {
+    this.callbacks = t, this.decoderWorker = new Mt(), this.whisperWorker = n.whisperWorker ?? new Qe(), this.ownsWhisperWorker = !n.whisperWorker, this.whisperWorker.onmessage = (r) => {
       this.isOwnRun(r.data) && this.handleWhisperMessage(r.data);
     }, this.decoderWorker.onmessage = (r) => {
       this.handleDecoderMessage(r.data);
@@ -37481,22 +37481,22 @@ class Ke {
       const i = a.numberOfChannels, l = [];
       for (let p = 0; p < i; p++)
         l.push(a.getChannelData(p));
-      const h = Pt(l), d = Mt(h, a.sampleRate);
+      const h = Tt(l), d = Pt(h, a.sampleRate);
       let c = 0, u = null;
       n.onmessage = (p) => {
         c = p.data, c < 3 && u && (u(), u = null);
       };
-      const f = new Tt((p) => {
+      const f = new vt((p) => {
         this.terminated || n.postMessage(p, [p.samples.buffer]);
       }), y = 16e3 * 30;
       for (let p = 0; p < d.length && !this.terminated; p += y) {
         for (; c >= 3; )
-          await new Promise((kt) => {
-            u = kt;
+          await new Promise((bt) => {
+            u = bt;
           });
         if (this.terminated) break;
-        const bt = d.subarray(p, p + y);
-        f.push(bt);
+        const yt = d.subarray(p, p + y);
+        f.push(yt);
       }
       this.terminated || (f.flush(), this.callbacks.onProgress({ stage: "decoding", progress: 1 })), await s.close();
     } catch (r) {
@@ -37539,52 +37539,52 @@ class Ke {
     return new Promise((t, n) => {
       const r = this.whisperWorker.onmessage;
       this.whisperWorker.onmessage = (o) => {
-        this.isOwnRun(o.data) && (o.data.type === "ready" ? (this.whisperWorker.onmessage = r, t()) : o.data.type === "error" ? (this.whisperWorker.onmessage = r, n(vt(o.data))) : this.handleWhisperMessage(o.data));
+        this.isOwnRun(o.data) && (o.data.type === "ready" ? (this.whisperWorker.onmessage = r, t()) : o.data.type === "error" ? (this.whisperWorker.onmessage = r, n(xt(o.data))) : this.handleWhisperMessage(o.data));
       };
     });
   }
 }
-const At = {
+const Ct = {
   devices: ["webgpu"],
   quantizations: ["hybrid", "fp16", "q8", "fp32"],
   cacheId: (e) => e.repo,
   legacyHybridDtype: (e) => e.hybridEncoder
-}, Et = {
+}, At = {
   devices: ["webgpu", "wasm"],
   quantizations: ["hybrid", "fp32", "fp16", "q8", "q4"],
   cacheId: (e) => e.hfId,
   legacyHybridDtype: (e) => e.hybridDtype
-}, It = {
-  transformers: Et,
-  parakeet: At
-}, x = { encoder_model: "fp32", decoder_model_merged: "q4" }, E = { timestamps: !0, wordTimestamps: !1 }, j = { timestamps: !0, wordTimestamps: !0 }, he = { timestamps: !1, wordTimestamps: !1 }, v = !0, te = !1;
+}, Et = {
+  transformers: At,
+  parakeet: Ct
+}, x = { encoder_model: "fp32", decoder_model_merged: "q4" }, E = { timestamps: !0, wordTimestamps: !1 }, $ = { timestamps: !0, wordTimestamps: !0 }, he = { timestamps: !1, wordTimestamps: !1 }, v = !0, ne = !1;
 function b(e, t, n, r) {
   return { engine: "transformers", capabilities: { ...n, language: r }, engineConfig: { hfId: e, hybridDtype: t } };
 }
-const Ft = {
+const It = {
   "whisper-tiny": b("onnx-community/whisper-tiny", x, E, v),
   "whisper-base": b("onnx-community/whisper-base", x, E, v),
   "whisper-small": b("onnx-community/whisper-small", x, E, v),
-  "whisper-tiny_timestamped": b("onnx-community/whisper-tiny_timestamped", x, j, v),
-  "whisper-base_timestamped": b("onnx-community/whisper-base_timestamped", x, j, v),
-  "whisper-small_timestamped": b("onnx-community/whisper-small_timestamped", x, j, v),
+  "whisper-tiny_timestamped": b("onnx-community/whisper-tiny_timestamped", x, $, v),
+  "whisper-base_timestamped": b("onnx-community/whisper-base_timestamped", x, $, v),
+  "whisper-small_timestamped": b("onnx-community/whisper-small_timestamped", x, $, v),
   "whisper-large-v3-turbo": b("onnx-community/whisper-large-v3-turbo", x, E, v),
-  "whisper-large-v3-turbo_timestamped": b("onnx-community/whisper-large-v3-turbo_timestamped", x, j, v),
+  "whisper-large-v3-turbo_timestamped": b("onnx-community/whisper-large-v3-turbo_timestamped", x, $, v),
   "lite-whisper-large-v3-turbo-fast": b("onnx-community/lite-whisper-large-v3-turbo-fast-ONNX", x, E, v),
   "lite-whisper-large-v3-turbo": b("onnx-community/lite-whisper-large-v3-turbo-ONNX", x, E, v),
   "lite-whisper-large-v3-turbo-acc": b("onnx-community/lite-whisper-large-v3-turbo-acc-ONNX", x, E, v),
-  "moonshine-tiny": b("onnx-community/moonshine-tiny-ONNX", "q4", he, te),
-  "moonshine-base": b("onnx-community/moonshine-base-ONNX", "q4", he, te),
+  "moonshine-tiny": b("onnx-community/moonshine-tiny-ONNX", "q4", he, ne),
+  "moonshine-base": b("onnx-community/moonshine-base-ONNX", "q4", he, ne),
   // Text only: the CTC pipeline ignores timestamps/chunking, so it relies on our 30 s chunker.
   // q8 because q4 and fp16 returned empty text for most inputs; fp32 is 2.4 GB external data.
-  "parakeet-ctc-0.6b": b("onnx-community/parakeet-ctc-0.6b-ONNX", "q8", he, te),
-  "distil-whisper-small": b("onnx-community/distil-small.en", x, E, te),
+  "parakeet-ctc-0.6b": b("onnx-community/parakeet-ctc-0.6b-ONNX", "q8", he, ne),
+  "distil-whisper-small": b("onnx-community/distil-small.en", x, E, ne),
   // WebGPU only. 'hybrid' uses the fp16 encoder: fp32 needs 2.4 GB of external data, which
   // fails with "Array buffer allocation failed" in browsers.
-  "parakeet-tdt-0.6b-v3": { engine: "parakeet", capabilities: { ...j, language: !1 }, engineConfig: { repo: "ysdede/parakeet-tdt-0.6b-v3-onnx", hybridEncoder: "fp16" } }
+  "parakeet-tdt-0.6b-v3": { engine: "parakeet", capabilities: { ...$, language: !1 }, engineConfig: { repo: "ysdede/parakeet-tdt-0.6b-v3-onnx", hybridEncoder: "fp16" } }
 };
-function Ot(e) {
-  const t = It[e.engine];
+function Ft(e) {
+  const t = Et[e.engine];
   return {
     engine: e.engine,
     capabilities: e.capabilities,
@@ -37597,9 +37597,9 @@ function Ot(e) {
   };
 }
 const Be = Object.fromEntries(
-  Object.entries(Ft).map(([e, t]) => [e, Ot(t)])
+  Object.entries(It).map(([e, t]) => [e, Ft(t)])
 ), Ye = "browser-whisper-transformers-cache";
-async function zt(e) {
+async function Ot(e) {
   const t = e.rootName ?? Ye;
   if (et()) {
     const n = await navigator.storage.getDirectory();
@@ -37607,13 +37607,13 @@ async function zt(e) {
   }
   await Je(e.legacyCacheName, e.modelIds ?? []);
 }
-async function Lt(e) {
+async function zt(e) {
   const t = e.rootName ?? Ye;
   if (et()) {
     const n = await navigator.storage.getDirectory(), r = await pe(n, t);
     if (r) {
       const o = await pe(r, "files"), s = await pe(r, "metadata");
-      o && s && await Bt(s, o, e.modelId);
+      o && s && await Lt(s, o, e.modelId);
     }
   }
   await Je(e.legacyCacheName, e.modelId);
@@ -37635,8 +37635,8 @@ async function pe(e, t) {
     throw n;
   }
 }
-async function Bt(e, t, n) {
-  for await (const [r, o] of Dt(e)) {
+async function Lt(e, t, n) {
+  for await (const [r, o] of Bt(e)) {
     if (o.kind !== "file" || !r.endsWith(".json")) continue;
     const s = await o.getFile(), a = JSON.parse(await s.text());
     Ze(a.url, n) && (await we(t, a.fileName), await we(e, r));
@@ -37650,7 +37650,7 @@ async function we(e, t, n) {
     throw r;
   }
 }
-async function* Dt(e) {
+async function* Bt(e) {
   yield* e.entries();
 }
 function Ze(e, t) {
@@ -37661,7 +37661,7 @@ function et() {
   return typeof navigator < "u" && typeof navigator.storage?.getDirectory == "function";
 }
 const De = "transformers-cache";
-class Rt {
+class Dt {
   defaultOptions;
   whisperWorker = null;
   /**
@@ -37686,7 +37686,7 @@ class Rt {
    */
   transcribe(t, n = {}) {
     const r = { ...this.defaultOptions, ...n };
-    return new Nt(t, r, this.getWhisperWorker());
+    return new Rt(t, r, this.getWhisperWorker());
   }
   /**
    * Starts transcribing already-decoded mono 16-kHz PCM samples.
@@ -37694,7 +37694,7 @@ class Rt {
    */
   transcribePCM(t, n = {}) {
     const r = { ...this.defaultOptions, ...n };
-    return new Ut(t, r, this.getWhisperWorker());
+    return new Nt(t, r, this.getWhisperWorker());
   }
   /**
    * Explicitly downloads, stores, and verifies a model ahead of transcription.
@@ -37718,14 +37718,14 @@ class Rt {
   }
   /** Deletes all browser-whisper model files from OPFS and the legacy browser cache. */
   static async clearCache() {
-    await zt({
+    await Ot({
       legacyCacheName: De,
       modelIds: Object.values(Be).map((t) => t.hfId)
     });
   }
   /** Deletes cached files for one model from OPFS and the legacy browser cache. */
   static async deleteModel(t) {
-    await Lt({
+    await zt({
       legacyCacheName: De,
       modelId: Be[t].hfId
     });
@@ -37781,7 +37781,7 @@ function Re(e) {
   const t = new Error(typeof e == "string" ? e : "Model download aborted.");
   return t.name = "AbortError", t;
 }
-class Nt {
+class Rt {
   file;
   options;
   whisperWorker;
@@ -37873,7 +37873,7 @@ class Nt {
     this.notify = null, t?.();
   }
 }
-class Ut {
+class Nt {
   samples;
   options;
   whisperWorker;
@@ -37942,7 +37942,7 @@ class Ut {
     this.notify = null, t?.();
   }
 }
-const qt = [
+const Ut = [
   "there are parts of me that only exist because i met you",
   "how do you become a home for people? how do you put them at ease, make them feel at home in the strangest of circumstances",
   "heartbreak expands your capacity to love",
@@ -37966,22 +37966,22 @@ const qt = [
   "venus in her highest octave",
   "the softening of the karmic knot",
   "your erotic field carries memory, intention, ancestral echoes, and creative power"
-], jt = "https://api.are.na/v3/channels/notes-on-are-na-about-desire/contents", Q = "whisper-tiny", tt = "about 120 MB", $t = "1.22.0", Gt = "0.0.30", ue = document.querySelector("#home-view"), Vt = document.querySelector("#home-collection");
+], qt = "https://api.are.na/v3/channels/notes-on-are-na-about-desire/contents", X = "whisper-tiny", tt = "about 120 MB", jt = "1.22.0", $t = "0.0.30", de = document.querySelector("#home-view"), Gt = document.querySelector("#home-collection");
 document.querySelector(".welcome h1");
-const Wt = document.querySelector("#archive-view"), Ht = document.querySelector("#about-view"), Qt = document.querySelector("#consent-view"), nt = document.querySelector("#site-footer"), $ = document.querySelector("#archive"), ne = document.querySelector("#paths-field"), ye = document.querySelector("#theme-toggle"), L = document.querySelector("#note-detail-dialog"), me = document.querySelector("#note-detail-image"), Xt = document.querySelector("#note-detail-text"), Kt = document.querySelector("#note-detail-location"), Yt = document.querySelector("#note-detail-date"), z = document.querySelector("#note-detail-audio"), be = document.querySelector("#globe-mode"), Jt = document.querySelector("#grid-mode"), rt = document.querySelector("#paths-mode"), Zt = document.querySelector("#archive-count"), U = document.querySelector("#globe"), st = document.querySelector("#path-particles"), G = st.getContext("2d"), at = document.querySelector("#share-particles"), V = at.getContext("2d"), Ne = document.querySelector("#connection-note"), Ee = document.querySelector("#share-dialog"), Ue = document.querySelector("#record-status"), m = document.querySelector("#transcript"), T = document.querySelector("#share-message"), C = document.querySelector("#record-start"), S = document.querySelector("#record-stop"), en = document.querySelector("#record-clear"), A = document.querySelector("#publish"), ot = document.querySelector("#note-location"), tn = document.querySelector("#note-date"), W = document.querySelector("#note-image"), oe = document.querySelector("#image-preview"), re = document.querySelector("#image-name"), Ie = document.querySelector("#remove-image");
-let X = "";
-const nn = document.querySelector("#consent-step-label"), rn = document.querySelector("#consent-heading"), sn = document.querySelector("#consent-copy"), an = document.querySelector("#consent-fields"), on = document.querySelector("#consent-options"), qe = document.querySelector("#consent-option-list"), H = document.querySelector("#consent-continue"), it = document.querySelector("#consent-share");
-let _ = 1, q = { name: "", email: "", participation: "", royalty: "" }, P = [], F = [], je = !1;
-const se = /* @__PURE__ */ new Set();
-let fe = 0, ie = 0, N = 1, ke = 1, $e = window.scrollY;
-const le = location.pathname.toLowerCase().endsWith("/cruise.html") ? "grid" : location.pathname.toLowerCase().endsWith("/wander.html") ? "paths" : "", Ge = new URLSearchParams(location.search).get("mode");
-let K = location.hash === "#about" ? "about-view" : le || location.hash === "#archive" ? "archive-view" : "home-view", Fe = cn(), B, lt = !1, k = !1, D = !1, Y = !1, ae = 0, J = 0, ge = !1, ln = 0;
-const ce = [], _e = window.SpeechRecognition || window.webkitSpeechRecognition;
-let g, xe = "", ct = le || (["globe", "grid", "paths"].includes(Ge) ? Ge : "grid");
+const Vt = document.querySelector("#archive-view"), Wt = document.querySelector("#about-view"), Ht = document.querySelector("#consent-view"), nt = document.querySelector("#site-footer"), G = document.querySelector("#archive"), re = document.querySelector("#paths-field"), ye = document.querySelector("#theme-toggle"), L = document.querySelector("#note-detail-dialog"), me = document.querySelector("#note-detail-image"), Qt = document.querySelector("#note-detail-text"), Xt = document.querySelector("#note-detail-location"), Kt = document.querySelector("#note-detail-date"), z = document.querySelector("#note-detail-audio"), be = document.querySelector("#globe-mode"), Yt = document.querySelector("#grid-mode"), rt = document.querySelector("#paths-mode"), Jt = document.querySelector("#archive-count"), N = document.querySelector("#globe"), st = document.querySelector("#path-particles"), V = st.getContext("2d"), at = document.querySelector("#share-particles"), W = at.getContext("2d"), Ne = document.querySelector("#connection-note"), q = document.querySelector("#share-dialog"), Ue = document.querySelector("#record-status"), m = document.querySelector("#transcript"), T = document.querySelector("#share-message"), C = document.querySelector("#record-start"), S = document.querySelector("#record-stop"), Zt = document.querySelector("#record-clear"), A = document.querySelector("#publish"), ot = document.querySelector("#note-location"), en = document.querySelector("#note-date"), H = document.querySelector("#note-image"), ie = document.querySelector("#image-preview"), se = document.querySelector("#image-name"), Ee = document.querySelector("#remove-image");
+let K = "";
+const tn = document.querySelector("#consent-step-label"), nn = document.querySelector("#consent-heading"), rn = document.querySelector("#consent-copy"), sn = document.querySelector("#consent-fields"), an = document.querySelector("#consent-options"), qe = document.querySelector("#consent-option-list"), Q = document.querySelector("#consent-continue"), it = document.querySelector("#consent-share");
+let _ = 1, U = { name: "", email: "", participation: "", royalty: "" }, P = [], F = [], je = !1;
+const ae = /* @__PURE__ */ new Set();
+let fe = 0, le = 0, R = 1, ke = 1, $e = window.scrollY;
+const ce = location.pathname.toLowerCase().endsWith("/cruise.html") ? "grid" : location.pathname.toLowerCase().endsWith("/wander.html") ? "paths" : "", Ge = new URLSearchParams(location.search).get("mode");
+let Y = location.hash === "#about" ? "about-view" : ce || location.hash === "#archive" ? "archive-view" : "home-view", Ie = ln(), B, lt = !1, k = !1, D = !1, J = !1, oe = 0, Z = 0, ge = !1, on = 0;
+const ue = [], _e = window.SpeechRecognition || window.webkitSpeechRecognition;
+let g, xe = "", ct = ce || (["globe", "grid", "paths"].includes(Ge) ? Ge : "grid");
 m.value = sessionStorage.getItem("shared-desires-note-draft") || "";
 A.disabled = !m.value.trim();
-function cn() {
-  return new Rt({ model: Q, quantization: "hybrid" });
+function ln() {
+  return new Dt({ model: X, quantization: "hybrid" });
 }
 function w(e, t = !1) {
   Ue.textContent = e, Ue.classList.toggle("is-recording", t);
@@ -38004,7 +38004,7 @@ function ut(e) {
   return "";
 }
 function Ve(e) {
-  Xt.textContent = O(e).trim(), Kt.textContent = Te(e), Yt.textContent = Pe(e);
+  Qt.textContent = O(e).trim(), Xt.textContent = Te(e), Kt.textContent = Pe(e);
   const t = M(e);
   L.classList.toggle("has-image", !!t), me.hidden = !t, t ? me.src = t : me.removeAttribute("src");
   const n = ut(e);
@@ -38046,14 +38046,14 @@ function Se(e) {
     const i = Math.floor(Math.random() * (a + 1));
     [P[a], P[i]] = [P[i], P[a]];
   }
-  if (Vt.replaceChildren(...P.map((a) => {
+  if (Gt.replaceChildren(...P.map((a) => {
     const i = document.createElement("span");
     return i.textContent = O(a).trim(), i;
-  })), $.replaceChildren(), ne.replaceChildren(), U.replaceChildren(), !F.length) {
+  })), G.replaceChildren(), re.replaceChildren(), N.replaceChildren(), !F.length) {
     const a = document.createElement("p");
-    a.className = "empty-state", a.textContent = "The archive is waiting for its first line.", $.append(a);
+    a.className = "empty-state", a.textContent = "The archive is waiting for its first line.", G.append(a);
   }
-  P.length || (ne.textContent = "The archive is waiting for its first line.");
+  P.length || (re.textContent = "The archive is waiting for its first line.");
   const n = [...P];
   for (let a = n.length - 1; a > 0; a -= 1) {
     const i = Math.floor(Math.random() * (a + 1));
@@ -38072,16 +38072,16 @@ function Se(e) {
       p.className = "desire-image", p.src = d, p.alt = "Image shared with this desire", p.loading = "lazy", h.append(p);
     }
     const c = document.createElement("span");
-    c.className = "card-meta", c.textContent = `${Te(a)} · ${Pe(a)}`, h.append(c), $.append(h);
+    c.className = "card-meta", c.textContent = `${Te(a)} · ${Pe(a)}`, h.append(c), G.append(h);
     const u = n[i], f = O(u).trim(), y = document.createElement("button");
-    y.type = "button", y.className = "path-note", y.textContent = f, y.setAttribute("aria-label", `Open note: ${f}`), y.addEventListener("click", () => Ve(u)), y.dataset.pathNote = "true", y.style.setProperty("--cruise-duration", `${r}s`), ne.append(y), o.push(y);
+    y.type = "button", y.className = "path-note", y.textContent = f, y.setAttribute("aria-label", `Open note: ${f}`), y.addEventListener("click", () => Ve(u)), y.dataset.pathNote = "true", y.style.setProperty("--cruise-duration", `${r}s`), re.append(y), o.push(y);
   }), F.filter((a) => !O(a).trim() && M(a)).forEach((a) => {
     const i = document.createElement("article");
     i.className = "desire-card";
     const l = document.createElement("img");
     l.className = "desire-image", l.src = M(a), l.alt = "Image shared in the desire collection", l.loading = "eager", i.append(l);
     const h = document.createElement("span");
-    h.className = "card-meta", h.textContent = `${Te(a)} · ${Pe(a)}`, i.append(h), $.append(i);
+    h.className = "card-meta", h.textContent = `${Te(a)} · ${Pe(a)}`, i.append(h), G.append(i);
   }), o.length) {
     const i = o.map((d) => d.offsetHeight), l = i.reduce((d, c) => d + c + 20, 0);
     let h = 0;
@@ -38090,14 +38090,14 @@ function Se(e) {
     });
   }
   const s = t.length ? 6 : 0;
-  U.style.setProperty("--pix-scroll-angle", "0deg"), Array.from({ length: s }, (a, i) => t[i % t.length]).forEach((a, i) => {
+  N.style.setProperty("--pix-scroll-angle", "0deg"), Array.from({ length: s }, (a, i) => t[i % t.length]).forEach((a, i) => {
     const l = document.createElement("span");
     l.className = "globe-note globe-image";
     const h = s === 1 ? 0 : 1 - 2 * i / (s - 1), d = Math.asin(h) * 180 / Math.PI, c = i * 137.508;
     l.style.setProperty("--pix-latitude", `${d}deg`), l.style.setProperty("--pix-longitude", `${c}deg`), l.style.setProperty("--pix-depth", String(0.45 + i % 4 * 0.15));
     const u = document.createElement("img");
-    u.src = M(a), u.alt = "Image shared in the desire collection", u.loading = "lazy", l.append(u), U.append(l);
-  }), Zt.textContent = F.length, $.setAttribute("aria-busy", "false"), Z();
+    u.src = M(a), u.alt = "Image shared in the desire collection", u.loading = "lazy", l.append(u), N.append(l);
+  }), Jt.textContent = F.length, G.setAttribute("aria-busy", "false"), ee();
 }
 async function dt() {
   if (!je) {
@@ -38106,7 +38106,7 @@ async function dt() {
       const e = [];
       let t = 1;
       for (; t && t <= 10; ) {
-        const n = new URL(jt);
+        const n = new URL(qt);
         n.searchParams.set("per", "100"), n.searchParams.set("page", String(t));
         const r = await fetch(n);
         if (!r.ok) throw new Error(`Are.na returned ${r.status}`);
@@ -38127,45 +38127,45 @@ async function dt() {
         }
         t = o.meta?.next_page || null;
       }
-      Se([...Me(), ...e]), Ne.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${Q}, ${tt}).`;
+      Se([...Me(), ...e]), Ne.textContent = `Your notes are saved in this browser · live speech recognition in supported browsers · on-device Whisper fallback (${X}, ${tt}).`;
     } catch {
       const e = [
         "Chronically online.",
         "I kiss you friendly,",
         "Having a lover is making a quilt out of many small closed-door rituals until the blanket is so big you can sleep under it every night",
-        ...qt
+        ...Ut
       ];
       Se([...Me(), ...e.map((t, n) => ({ text: t, author: "notes on desire", id: `local-${n}` }))]), Ne.textContent = "Showing the saved notes preview and notes saved in this browser.";
     }
   }
 }
-async function un() {
-  w(`Downloading ${Q} model (${tt})…`), C.disabled = !0;
+async function cn() {
+  w(`Downloading ${X} model (${tt})…`), C.disabled = !0;
   try {
-    return await Fe.downloadModel({
-      model: Q,
+    return await Ie.downloadModel({
+      model: X,
       quantization: "hybrid",
       onProgress: (e) => {
-        e.stage === "loading" && w(`Preparing ${Q} · ${Math.round(e.progress * 100)}%`);
+        e.stage === "loading" && w(`Preparing ${X} · ${Math.round(e.progress * 100)}%`);
       }
     }), lt = !0, w("Whisper is ready. Starting your microphone…"), !0;
   } catch (e) {
     return w(e instanceof Error ? e.message : "The Whisper model could not be prepared."), C.disabled = !1, !1;
   }
 }
-async function Oe() {
+async function Fe() {
   if (!navigator.mediaDevices?.getUserMedia || !_e && !window.vad?.MicVAD) {
     w("Microphone transcription is unavailable in this browser.");
     return;
   }
-  const e = ++ae;
+  const e = ++oe;
   C.disabled = !0, T.textContent = "", D = !1, S.textContent = "pause";
   try {
     if (_e) {
       if (!g) {
-        const t = J;
+        const t = Z;
         g = new _e(), g.continuous = !0, g.interimResults = !0, g.lang = document.documentElement.lang || "en-US", g.onresult = (n) => {
-          if (t !== J) return;
+          if (t !== Z) return;
           const r = [], o = [];
           for (let i = 0; i < n.results.length; i += 1) {
             const l = n.results[i][0]?.transcript?.trim();
@@ -38177,8 +38177,8 @@ async function Oe() {
           n.error !== "aborted" && n.error !== "no-speech" && w(`Live transcription error: ${n.error}. Try again or use a supported browser.`);
         }, g.onend = () => {
           if (D) {
-            const n = Y;
-            g = null, Y = !1, n && Oe();
+            const n = J;
+            g = null, J = !1, n && Fe();
             return;
           }
           if (k)
@@ -38192,35 +38192,35 @@ async function Oe() {
       xe = m.value.trim(), k = !0, g.start(), C.disabled = !0, S.disabled = !1, w("Listening · words appear as you speak", !0);
       return;
     }
-    if (!lt && !await un() || e !== ae || (B || (B = await window.vad.MicVAD.new({
+    if (!lt && !await cn() || e !== oe || (B || (B = await window.vad.MicVAD.new({
       onSpeechStart: () => w("Listening · speak and pause to see each phrase", !0),
-      onSpeechEnd: dn,
-      onnxWASMBasePath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${$t}/dist/`,
-      baseAssetPath: `https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@${Gt}/dist/`,
+      onSpeechEnd: un,
+      onnxWASMBasePath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${jt}/dist/`,
+      baseAssetPath: `https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@${$t}/dist/`,
       model: "v5",
       positiveSpeechThreshold: 0.35,
       negativeSpeechThreshold: 0.2,
       redemptionMs: 300,
       preSpeechPadMs: 160,
       minSpeechMs: 120
-    })), e !== ae)) return;
+    })), e !== oe)) return;
     B.start(), k = !0, C.disabled = !0, S.disabled = !1, w("Listening · pause between phrases to see the transcript", !0);
   } catch (t) {
     k = !1, C.disabled = !1, S.disabled = !0, w(t instanceof Error ? t.message : "Could not start the microphone.");
   }
 }
-function dn(e) {
-  ce.push({ id: ++ln, audio: e, revision: J }), k && w("Listening · transcribing your last phrase…", !0), ht();
+function un(e) {
+  ue.push({ id: ++on, audio: e, revision: Z }), k && w("Listening · transcribing your last phrase…", !0), ht();
 }
 async function ht() {
   if (!ge) {
     ge = !0;
     try {
-      for (; ce.length; ) {
-        const e = ce.shift();
+      for (; ue.length; ) {
+        const e = ue.shift();
         if (!e) continue;
-        const t = await Fe.transcribePCM(e.audio).collect();
-        if (e.revision !== J) continue;
+        const t = await Ie.transcribePCM(e.audio).collect();
+        if (e.revision !== Z) continue;
         const n = t.map((r) => r.text.trim()).filter(Boolean).join(" ").trim();
         n && (m.value = `${m.value.trim()}${m.value.trim() ? " " : ""}${n}`, A.disabled = !1, T.textContent = "Your words are transcribed on this device."), w(k ? "Listening · pause between phrases to see the transcript" : "Recording finished. Your transcript is ready.", k);
       }
@@ -38231,29 +38231,29 @@ async function ht() {
     }
   }
 }
+function dn() {
+  g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, J = !1, C.disabled = !1, S.disabled = !0, S.textContent = "pause", w("Recording finished. Your transcript is ready."), m.value.trim() && (A.disabled = !1), ht();
+}
 function hn() {
-  g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, Y = !1, C.disabled = !1, S.disabled = !0, S.textContent = "pause", w("Recording finished. Your transcript is ready."), m.value.trim() && (A.disabled = !1), ht();
+  oe += 1, Z += 1, g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, J = !1, xe = "", ue.length = 0, m.value = "", m.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), A.disabled = !0, C.disabled = !1, S.disabled = !0, S.textContent = "pause", T.textContent = "", w("Your note is clear. Start speaking to begin again.");
 }
 function pn() {
-  ae += 1, J += 1, g && k && g.stop(), g = null, B?.pause(), k = !1, D = !1, Y = !1, xe = "", ce.length = 0, m.value = "", m.classList.remove("is-disintegrating"), sessionStorage.removeItem("shared-desires-note-draft"), A.disabled = !0, C.disabled = !1, S.disabled = !0, S.textContent = "pause", T.textContent = "", w("Your note is clear. Start speaking to begin again.");
-}
-function mn() {
   if (k) {
     D = !0, k = !1, g && g.stop(), B?.pause(), S.textContent = "continue recording", w("Recording paused. Select Continue Recording to resume.");
     return;
   }
   if (D) {
     if (g) {
-      Y = !0;
+      J = !0;
       return;
     }
-    Oe();
+    Fe();
   }
 }
-async function fn() {
+async function mn() {
   const e = m.value.trim();
   if (!e) return;
-  const t = /* @__PURE__ */ new Date(), n = { id: `website-${crypto.randomUUID()}`, text: e, author: "website visitor", createdAt: t.toISOString(), location: ot.value.trim() || "Providence, USA", dateLabel: pt(t), ...X ? { image: X } : {} };
+  const t = /* @__PURE__ */ new Date(), n = { id: `website-${crypto.randomUUID()}`, text: e, author: "website visitor", createdAt: t.toISOString(), location: ot.value.trim() || "Providence, USA", dateLabel: pt(t), ...K ? { image: K } : {} };
   A.disabled = !0, T.textContent = "Your note is dissolving into the collection…", await xn();
   try {
     const r = Me();
@@ -38266,9 +38266,9 @@ function pt(e) {
   return `${String(e.getDate()).padStart(2, "0")}.${String(e.getMonth() + 1).padStart(2, "0")}.${String(e.getFullYear()).slice(-2)}`;
 }
 function mt() {
-  X = "", W.value = "", oe.removeAttribute("src"), oe.hidden = !0, re.textContent = "No image selected", Ie.hidden = !0;
+  K = "", H.value = "", ie.removeAttribute("src"), ie.hidden = !0, se.textContent = "No image selected", Ee.hidden = !0;
 }
-function gn(e) {
+function fn(e) {
   return new Promise((t, n) => {
     const r = new FileReader();
     r.onerror = () => n(new Error("Could not read that image.")), r.onload = () => {
@@ -38280,26 +38280,26 @@ function gn(e) {
     }, r.readAsDataURL(e);
   });
 }
-function ft(e) {
-  ct = e, be.hidden = e !== "globe", Jt.hidden = e !== "grid", rt.hidden = e !== "paths", document.querySelectorAll(".mode-nav [data-mode]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.mode === e))), window.scrollTo(0, 0), Z();
+function gn(e) {
+  ct = e, be.hidden = e !== "globe", Yt.hidden = e !== "grid", rt.hidden = e !== "paths", document.querySelectorAll(".mode-nav [data-mode]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.mode === e))), window.scrollTo(0, 0), ee();
 }
-function gt(e) {
+function ft(e) {
   e === "grid" ? window.location.href = "cruise.html" : e === "paths" ? window.location.href = "wander.html" : window.location.href = "index.html?mode=globe#archive";
 }
-function R(e, t = !0) {
-  if (K = e, ue.hidden = e !== "home-view", Wt.hidden = e !== "archive-view", Ht.hidden = e !== "about-view", Qt.hidden = e !== "consent-view", nt.hidden = e === "consent-view" || e === "share-view", t) {
+function j(e, t = !0) {
+  if (Y = e, de.hidden = e !== "home-view", Vt.hidden = e !== "archive-view", Wt.hidden = e !== "about-view", Ht.hidden = e !== "consent-view", nt.hidden = e === "consent-view" || e === "share-view", t) {
     const n = e.replace("-view", "");
     history.pushState({ viewId: e }, "", `#${n}`);
   }
-  window.scrollTo(0, 0), Z(), e === "archive-view" && (ft(ct), dt());
+  window.scrollTo(0, 0), ee(), e === "archive-view" && (gn(ct), dt());
 }
 function Ce(e, t, n) {
   return Math.min(n, Math.max(t, e));
 }
-function _t() {
-  N = Math.min(window.devicePixelRatio || 1, 1.5), ke = N;
+function gt() {
+  R = Math.min(window.devicePixelRatio || 1, 1.5), ke = R;
   for (const e of [st, at])
-    e.width = Math.round(window.innerWidth * N), e.height = Math.round(window.innerHeight * N), e.style.width = `${window.innerWidth}px`, e.style.height = `${window.innerHeight}px`;
+    e.width = Math.round(window.innerWidth * R), e.height = Math.round(window.innerHeight * R), e.style.width = `${window.innerWidth}px`, e.style.height = `${window.innerHeight}px`;
 }
 function _n(e, t) {
   const n = e.getBoundingClientRect();
@@ -38339,26 +38339,26 @@ function yn(e) {
   }).forEach((r, o) => {
     r.style.transitionDelay = `${o * 20}ms`;
     const s = _n(r, t + o * 20);
-    s ? se.add(s) : r.classList.add("path-letter-gone");
-  }), ie || (ie = requestAnimationFrame(wt));
+    s ? ae.add(s) : r.classList.add("path-letter-gone");
+  }), le || (le = requestAnimationFrame(_t));
 }
-function wt(e) {
-  G.setTransform(N, 0, 0, N, 0, 0), G.clearRect(0, 0, innerWidth, innerHeight);
-  for (const t of se) {
+function _t(e) {
+  V.setTransform(R, 0, 0, R, 0, 0), V.clearRect(0, 0, innerWidth, innerHeight);
+  for (const t of ae) {
     if (e < t.startedAt) continue;
     const n = e - t.startedAt, r = Math.min(n / t.duration, 1), o = t.letter.getBoundingClientRect(), s = Math.pow(1 - r, 1.45);
-    G.fillStyle = `rgba(255,46,171,${s})`;
+    V.fillStyle = `rgba(255,46,171,${s})`;
     for (const a of t.particles) {
       const i = Math.sin(n * 3e-3 + a.x) * 3;
-      G.fillRect(o.left + a.x + a.vx * n * 1e-3 + i, o.top + a.y + a.vy * n * 1e-3, a.size, a.size);
+      V.fillRect(o.left + a.x + a.vx * n * 1e-3 + i, o.top + a.y + a.vy * n * 1e-3, a.size, a.size);
     }
-    r >= 1 && (t.letter.classList.add("path-letter-gone"), se.delete(t));
+    r >= 1 && (t.letter.classList.add("path-letter-gone"), ae.delete(t));
   }
-  se.size ? ie = requestAnimationFrame(wt) : (ie = 0, G.clearRect(0, 0, innerWidth, innerHeight));
+  ae.size ? le = requestAnimationFrame(_t) : (le = 0, V.clearRect(0, 0, innerWidth, innerHeight));
 }
 function bn() {
   const e = window.scrollY, t = e > $e;
-  $e = e, !(!t || rt.hidden) && ne.querySelectorAll(".path-note:not([data-path-dissolving])").forEach((n) => {
+  $e = e, !(!t || rt.hidden) && re.querySelectorAll(".path-note:not([data-path-dissolving])").forEach((n) => {
     const r = n.getBoundingClientRect();
     r.top < innerHeight * 0.34 && r.bottom > 0 && yn(n);
   });
@@ -38392,55 +38392,55 @@ function kn(e) {
 function xn() {
   const e = kn(m.value.trim());
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !e.length) return Promise.resolve();
-  m.classList.add("is-disintegrating"), V.setTransform(ke, 0, 0, ke, 0, 0);
+  m.classList.add("is-disintegrating"), W.setTransform(ke, 0, 0, ke, 0, 0);
   const n = performance.now(), r = 1700;
   return new Promise((o) => {
     const s = (a) => {
-      V.clearRect(0, 0, innerWidth, innerHeight);
+      W.clearRect(0, 0, innerWidth, innerHeight);
       const i = Math.min((a - n) / r, 1);
-      V.fillStyle = `rgba(255,46,171,${Math.pow(1 - i, 1.4)})`;
+      W.fillStyle = `rgba(255,46,171,${Math.pow(1 - i, 1.4)})`;
       for (const l of e) {
         const h = a - n, d = Math.sin(h * 2e-3 + l.y) * 4, c = Math.cos(h * 2e-3 + l.x) * 4;
-        V.fillRect(l.x + l.vx * h * 1e-3 + d, l.y + l.vy * h * 1e-3 + c, l.size, l.size);
+        W.fillRect(l.x + l.vx * h * 1e-3 + d, l.y + l.vy * h * 1e-3 + c, l.size, l.size);
       }
-      i < 1 ? requestAnimationFrame(s) : (V.clearRect(0, 0, innerWidth, innerHeight), o());
+      i < 1 ? requestAnimationFrame(s) : (W.clearRect(0, 0, innerWidth, innerHeight), o());
     };
     requestAnimationFrame(s);
   });
 }
-function Z() {
+function ee() {
   const e = Math.max(1, be.offsetHeight - window.innerHeight), t = Ce(-be.getBoundingClientRect().top / e, 0, 1);
-  U.style.setProperty("--pix-scroll-angle", `${t * 720}deg`);
+  N.style.setProperty("--pix-scroll-angle", `${t * 720}deg`);
 }
 const Ae = document.querySelector("#globe-space");
 Ae.addEventListener("pointermove", (e) => {
   e.pointerType === "touch" || fe || (fe = requestAnimationFrame(() => {
     fe = 0;
     const t = Ae.getBoundingClientRect(), n = Ce((e.clientX - t.left) / Math.max(1, t.width) - 0.5, -0.5, 0.5), r = Ce((e.clientY - t.top) / Math.max(1, t.height) - 0.5, -0.5, 0.5);
-    U.querySelectorAll(".globe-image").forEach((o) => {
+    N.querySelectorAll(".globe-image").forEach((o) => {
       const s = Number(o.style.getPropertyValue("--pix-depth")) || 0.5;
       o.style.setProperty("--pix-x", `${-n * s * 38}px`), o.style.setProperty("--pix-y", `${-r * s * 28}px`);
     });
   }));
 });
 Ae.addEventListener("pointerleave", () => {
-  U.querySelectorAll(".globe-image").forEach((e) => {
+  N.querySelectorAll(".globe-image").forEach((e) => {
     e.style.setProperty("--pix-x", "0px"), e.style.setProperty("--pix-y", "0px");
   });
 });
 window.addEventListener("scroll", () => {
-  K === "home-view" && window.scrollY > 0 && ue.classList.add("is-entering"), Z(), bn();
+  Y === "home-view" && window.scrollY > 0 && de.classList.add("is-entering"), ee(), bn();
 }, { passive: !0 });
-window.addEventListener("wheel", () => ue.classList.add("is-entering"), { passive: !0, once: !0 });
-window.addEventListener("pointerdown", () => ue.classList.add("is-entering"), { passive: !0, once: !0 });
+window.addEventListener("wheel", () => de.classList.add("is-entering"), { passive: !0, once: !0 });
+window.addEventListener("pointerdown", () => de.classList.add("is-entering"), { passive: !0, once: !0 });
 window.addEventListener("resize", () => {
-  _t(), Z();
+  gt(), ee();
 });
-_t();
-history.replaceState({ viewId: K }, "", location.href);
+gt();
+history.replaceState({ viewId: Y }, "", location.href);
 nt.hidden = !1;
-K !== "home-view" && R(K, !1);
-le && (document.title = `${le === "grid" ? "Cruise" : "Wander"} | Undress Your Desire`);
+Y !== "home-view" && j(Y, !1);
+ce && (document.title = `${ce === "grid" ? "Cruise" : "Wander"} | Undress Your Desire`);
 ye.addEventListener("click", () => ve(!document.body.classList.contains("night-mode")));
 try {
   ve(localStorage.getItem("undress-your-desire-theme") === "night");
@@ -38454,20 +38454,24 @@ L.addEventListener("click", (e) => {
 L.addEventListener("close", () => {
   z.pause(), z.removeAttribute("src");
 });
-document.querySelectorAll(".collection-trigger").forEach((e) => e.addEventListener("click", () => gt("grid")));
-document.querySelectorAll(".mode-nav [data-mode]").forEach((e) => e.addEventListener("click", () => gt(e.dataset.mode)));
-document.querySelectorAll(".about-trigger").forEach((e) => e.addEventListener("click", () => R("about-view")));
+document.querySelectorAll(".collection-trigger").forEach((e) => e.addEventListener("click", () => {
+  q.open && q.close(), ft("grid");
+}));
+document.querySelectorAll(".mode-nav [data-mode]").forEach((e) => e.addEventListener("click", () => ft(e.dataset.mode)));
+document.querySelectorAll(".about-trigger").forEach((e) => e.addEventListener("click", () => {
+  q.open && q.close(), j("about-view");
+}));
 window.__desiredPathsNavigationReady = !0;
-window.addEventListener("popstate", (e) => R(e.state?.viewId || "home-view", !1));
+window.addEventListener("popstate", (e) => j(e.state?.viewId || "home-view", !1));
 document.querySelectorAll(".home-trigger").forEach((e) => e.addEventListener("click", () => vn()));
-document.querySelectorAll(".share-trigger").forEach((e) => e.addEventListener("click", yt));
-function yt() {
-  tn.value = pt(/* @__PURE__ */ new Date()), Ee.showModal();
+document.querySelectorAll(".share-trigger").forEach((e) => e.addEventListener("click", wt));
+function wt() {
+  en.value = pt(/* @__PURE__ */ new Date()), q.showModal();
 }
 function vn() {
-  _ = 1, q = { name: "", email: "", participation: "", royalty: "" }, document.querySelector("#consent-name").value = "", document.querySelector("#consent-email").value = "", de(), R("consent-view");
+  _ = 1, U = { name: "", email: "", participation: "", royalty: "" }, document.querySelector("#consent-name").value = "", document.querySelector("#consent-email").value = "", Oe(), j("consent-view");
 }
-function de() {
+function Oe() {
   const e = [
     ["The Terms of Our Intimacy", `Your words may become part of an ongoing creative practice exploring desire and intimacy, extending beyond this website into physical and digital creative objects.
 
@@ -38475,57 +38479,50 @@ Your contributions will not be sold as data, and your identity will not be publi
     ["Let's share the pleasure", "If your words become part of a creative object that is sold, would you like to receive 5% of its sale price, excluding taxes, shipping, and refunds?", [["receive", "Absolutely <3"], ["waive", "For the love of it — I waive financial compensation"]]],
     ["Between you and me", "Leave an email address so the creator can contact you if your words are used in a commercial object. Your email will remain private."]
   ];
-  if (nn.textContent = `${_} of 3`, rn.textContent = e[_ - 1][0], sn.textContent = e[_ - 1][1], on.hidden = _ > 2, qe.replaceChildren(), _ <= 2) {
-    const t = _ === 1 ? "participation" : "royalty", n = q[t];
+  if (tn.textContent = `${_} of 3`, nn.textContent = e[_ - 1][0], rn.textContent = e[_ - 1][1], an.hidden = _ > 2, qe.replaceChildren(), _ <= 2) {
+    const t = _ === 1 ? "participation" : "royalty", n = U[t];
     for (const [r, o] of e[_ - 1][2]) {
       const s = document.createElement("label");
       s.className = "consent-option";
       const a = document.createElement("input");
       a.type = "radio", a.name = `consent-${t}`, a.value = r, a.checked = n === r, a.addEventListener("change", () => {
-        if (q[t] = r, t === "participation" && r === "no") {
-          _ = 2, de();
-          return;
-        }
-        H.disabled = !1;
+        U[t] = r, Q.disabled = !1;
       });
       const i = document.createElement("span");
       i.textContent = o, s.append(a, i), qe.append(s);
     }
   }
-  an.hidden = _ !== 3, H.hidden = _ === 3, H.textContent = "Continue", H.disabled = _ <= 2 && !q[_ === 1 ? "participation" : "royalty"], it.hidden = _ !== 3, document.querySelector("#consent-back").hidden = !1, document.querySelector("#consent-back").textContent = "Retrace", document.querySelector(".consent-actions").classList.toggle("has-back", _ > 1);
+  sn.hidden = _ !== 3, Q.hidden = _ === 3, Q.textContent = "Continue", Q.disabled = _ <= 2 && !U[_ === 1 ? "participation" : "royalty"], it.hidden = _ !== 3, document.querySelector("#consent-back").hidden = !1, document.querySelector("#consent-back").textContent = "Retrace", document.querySelector(".consent-actions").classList.toggle("has-back", _ > 1);
 }
-H.addEventListener("click", () => {
-  _ = Math.min(3, _ + 1), de();
+Q.addEventListener("click", () => {
+  _ = Math.min(3, _ + 1), Oe();
 });
 it.addEventListener("click", () => {
   const e = document.querySelector("#consent-name"), t = document.querySelector("#consent-email");
-  !e.reportValidity() || !t.reportValidity() || (q = { ...q, name: e.value.trim(), email: t.value.trim() }, R("share-view"), yt());
+  !e.reportValidity() || !t.reportValidity() || (U = { ...U, name: e.value.trim(), email: t.value.trim() }, j("share-view"), wt());
 });
 document.querySelector("#consent-back").addEventListener("click", () => {
-  _ > 1 ? (_ -= 1, de()) : R("home-view");
+  _ > 1 ? (_ -= 1, Oe()) : j("home-view");
 });
-C.addEventListener("click", Oe);
-S.addEventListener("click", mn);
-en.addEventListener("click", pn);
-A.addEventListener("click", fn);
-document.querySelector("#return-collection").addEventListener("click", () => {
-  Ee.close(), ft("grid"), R("archive-view");
-});
-W.addEventListener("change", async () => {
-  const e = W.files?.[0];
+C.addEventListener("click", Fe);
+S.addEventListener("click", pn);
+Zt.addEventListener("click", hn);
+A.addEventListener("click", mn);
+H.addEventListener("change", async () => {
+  const e = H.files?.[0];
   if (e) {
     if (!e.type.startsWith("image/")) {
-      re.textContent = "Choose an image file.", W.value = "";
+      se.textContent = "Choose an image file.", H.value = "";
       return;
     }
     try {
-      X = await gn(e), oe.src = X, oe.hidden = !1, re.textContent = e.name, Ie.hidden = !1;
+      K = await fn(e), ie.src = K, ie.hidden = !1, se.textContent = e.name, Ee.hidden = !1;
     } catch {
-      re.textContent = "Could not load that image. Try another file.", W.value = "";
+      se.textContent = "Could not load that image. Try another file.", H.value = "";
     }
   }
 });
-Ie.addEventListener("click", mt);
+Ee.addEventListener("click", mt);
 document.querySelector("#detect-location").addEventListener("click", () => {
   if (!navigator.geolocation) {
     T.textContent = "Location is unavailable in this browser. You can enter it manually.";
@@ -38540,10 +38537,10 @@ document.querySelector("#detect-location").addEventListener("click", () => {
 m.addEventListener("input", () => {
   A.disabled = !m.value.trim(), m.value.trim() ? sessionStorage.setItem("shared-desires-note-draft", m.value.trim()) : sessionStorage.removeItem("shared-desires-note-draft");
 });
-Ee.addEventListener("close", () => {
-  (k || D) && hn();
+q.addEventListener("close", () => {
+  (k || D) && dn();
 });
 window.addEventListener("beforeunload", () => {
-  B?.destroy?.(), Fe.dispose();
+  B?.destroy?.(), Ie.dispose();
 });
 dt();
