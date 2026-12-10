@@ -797,6 +797,16 @@ function renderConsentStep() {
       input.checked = currentValue === value;
       input.addEventListener("change", () => {
         consentIdentity[name] = value;
+        if (name === "participation" && value === "no") {
+          consentDeclined = true;
+          consentHeading.textContent = "No pressure";
+          consentCopy.textContent = "You can return whenever you’re ready. Nothing has been shared.";
+          consentOptions.hidden = true;
+          consentContinue.disabled = false;
+          consentContinue.textContent = "Return";
+          document.querySelector(".consent-actions").classList.add("has-back");
+          return;
+        }
         consentContinue.disabled = false;
       });
       const text = document.createElement("span");
