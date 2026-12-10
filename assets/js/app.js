@@ -38009,7 +38009,7 @@ function sn(e) {
   I.pause(), I.hidden = !n, I.removeAttribute("src"), n && (I.src = n, I.load()), F.showModal();
 }
 function be(e) {
-  document.body.classList.toggle("night-mode", e), _e.setAttribute("aria-pressed", String(e)), _e.textContent = e ? "Day" : "Night", document.querySelector('meta[name="theme-color"]').content = e ? "#55499E" : "#F6F6F5";
+  document.documentElement.classList.toggle("night-mode", e), document.body.classList.toggle("night-mode", e), _e.setAttribute("aria-pressed", String(e)), _e.textContent = e ? "Day" : "Night", document.querySelector('meta[name="theme-color"]').content = e ? "#55499E" : "#F6F6F5";
   try {
     localStorage.setItem("undress-your-desire-theme", e ? "night" : "day");
   } catch {

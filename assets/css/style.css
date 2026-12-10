@@ -403,9 +403,11 @@ button:hover { text-decoration: none; }
   #globe .globe-image { transition: none; }
 }
 
+html.night-mode { color-scheme: dark; background-color: #55499E; }
 body.night-mode { --page-bg: #55499E; --text-ink: #F6F6F5; --pink: #F6F6F5; --line: #F6F6F5; color: var(--text-ink) !important; background-color: var(--page-bg) !important; }
 body.night-mode *, body.night-mode *::before, body.night-mode *::after { color: var(--text-ink) !important; border-color: var(--text-ink) !important; }
 body.night-mode, body.night-mode main, body.night-mode #home-view, body.night-mode #archive-view, body.night-mode #globe-mode, body.night-mode #grid-mode, body.night-mode #paths-mode, body.night-mode .collection-scene, body.night-mode .mode-nav, body.night-mode .archive, body.night-mode .paths-field, body.night-mode #about-view, body.night-mode #consent-view, body.night-mode #share-dialog, body.night-mode #note-detail-dialog { background-color: var(--page-bg) !important; }
 body.night-mode .mode-nav button, body.night-mode .bottom-bar button, body.night-mode .record-button, body.night-mode .note-detail-close { background-color: var(--page-bg) !important; }
+body.night-mode .consent-option input:checked { background-color: var(--text-ink) !important; box-shadow: inset 0 0 0 2px var(--page-bg) !important; }
 body.night-mode #note-detail-dialog.has-image .note-detail-content { color: #F6F6F5 !important; }
 body.night-mode #share-dialog::backdrop, body.night-mode #note-detail-dialog::backdrop { background-color: var(--page-bg); }

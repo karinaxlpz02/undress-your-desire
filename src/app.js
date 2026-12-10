@@ -135,6 +135,7 @@ function openNoteDetails(item) {
 }
 
 function setNightMode(enabled) {
+  document.documentElement.classList.toggle("night-mode", enabled);
   document.body.classList.toggle("night-mode", enabled);
   themeToggle.setAttribute("aria-pressed", String(enabled));
   themeToggle.textContent = enabled ? "Day" : "Night";
