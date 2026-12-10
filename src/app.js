@@ -56,7 +56,6 @@ const consentName = document.querySelector("#consent-name");
 const consentEmail = document.querySelector("#consent-email");
 const consentPaymentMethod = document.querySelector("#consent-payment-method");
 const consentPaymentUsername = document.querySelector("#consent-payment-username");
-const compensationNote = document.querySelector("#compensation-note");
 const consentPaymentNote = document.querySelector("#consent-payment-note");
 const consentOptions = document.querySelector("#consent-options");
 const consentOptionList = document.querySelector("#consent-option-list");
@@ -1007,7 +1006,6 @@ function renderConsentStep() {
   }
   consentFields.hidden = consentStep !== 3;
   compensationFields.hidden = consentStep !== 3 || !compensationRequested;
-  compensationNote.hidden = consentStep !== 3 || !compensationRequested || consentIdentity.paymentMethod !== "neither";
   consentName.value = consentIdentity.name;
   consentEmail.value = consentIdentity.email;
   consentPaymentMethod.value = consentIdentity.paymentMethod;
@@ -1044,7 +1042,6 @@ for (const [input, key] of [[consentName, "name"], [consentEmail, "email"], [con
 }
 consentPaymentMethod.addEventListener("change", () => {
   consentIdentity.paymentMethod = consentPaymentMethod.value;
-  compensationNote.hidden = consentStep !== 3 || consentIdentity.royalty !== "receive" || consentIdentity.paymentMethod !== "neither";
 });
 document.querySelector("#consent-back").addEventListener("click", () => {
   if (consentStep > 1) {
