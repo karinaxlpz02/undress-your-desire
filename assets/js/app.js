@@ -38075,7 +38075,7 @@ function xe(e) {
       u.style.setProperty("--cruise-top", `${-c / 2}px`), u.style.setProperty("--cruise-quarter-top", `${-c / 4}px`), u.style.setProperty("--cruise-quarter-bottom", `${c / 4}px`), u.style.setProperty("--cruise-bottom", `${c / 2}px`), u.style.setProperty("--cruise-delay", `${-(d / c) * r}s`), d += i[l] + 20;
     });
   }
-  const s = t.length;
+  const s = t.length ? Math.max(36, Math.min(120, t.length * 3)) : 0;
   Array.from({ length: s }, (o, i) => t[i % t.length]).forEach((o, i) => {
     const c = document.createElement("span");
     c.className = "globe-note globe-image", c.style.setProperty("--pix-depth", String(0.35 + i % 5 * 0.16)), c.style.setProperty("--pix-tilt", `${i * 17 % 7 - 3}deg`);

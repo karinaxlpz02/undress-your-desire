@@ -255,8 +255,8 @@ function renderArchive(items) {
       cruiseOffset += cruiseHeights[index] + cruiseGap;
     });
   }
-  const globeCount = orbitItems.length;
-  Array.from({ length: globeCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
+  const pixCount = orbitItems.length ? Math.max(36, Math.min(120, orbitItems.length * 3)) : 0;
+  Array.from({ length: pixCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
     const globeImage = document.createElement("span");
     globeImage.className = "globe-note globe-image";
     globeImage.style.setProperty("--pix-depth", String(.35 + (index % 5) * .16));
