@@ -50,7 +50,6 @@ const consentContinue = document.querySelector("#consent-continue");
 const consentShare = document.querySelector("#consent-share");
 let consentStep = 1;
 let consentIdentity = { name: "", email: "", participation: "", royalty: "" };
-let consentDeclined = false;
 let archiveItems = [];
 let archiveLoaded = false;
 const pathParticleGroups = new Set();
@@ -782,7 +781,6 @@ function openShareDialog() {
 function openConsent() {
   consentStep = 1;
   consentIdentity = { name: "", email: "", participation: "", royalty: "" };
-  consentDeclined = false;
   document.querySelector("#consent-name").value = "";
   document.querySelector("#consent-email").value = "";
   renderConsentStep();
@@ -797,9 +795,9 @@ function renderConsentStep() {
   consentStepLabel.textContent = `${consentStep} of 3`;
   consentHeading.textContent = screens[consentStep - 1][0];
   consentCopy.textContent = screens[consentStep - 1][1];
-  consentOptions.hidden = consentStep > 2 || consentDeclined;
+  consentOptions.hidden = consentStep > 2;
   consentOptionList.replaceChildren();
-  if (consentStep <= 2 && !consentDeclined) {
+  if (consentStep <= 2) {
     const name = consentStep === 1 ? "participation" : "royalty";
     const currentValue = consentIdentity[name];
     for (const [value, labelText] of screens[consentStep - 1][2]) {
@@ -813,13 +811,8 @@ function renderConsentStep() {
       input.addEventListener("change", () => {
         consentIdentity[name] = value;
         if (name === "participation" && value === "no") {
-          consentDeclined = true;
-          consentHeading.textContent = "No pressure";
-          consentCopy.textContent = "You can return whenever you’re ready. Nothing has been shared.";
-          consentOptions.hidden = true;
-          consentContinue.disabled = false;
-          consentContinue.textContent = "Return";
-          document.querySelector(".consent-actions").classList.add("has-back");
+          consentStep = 2;
+          renderConsentStep();
           return;
         }
         consentContinue.disabled = false;
@@ -832,27 +825,14 @@ function renderConsentStep() {
   }
   consentFields.hidden = consentStep !== 3;
   consentContinue.hidden = consentStep === 3;
-  consentContinue.textContent = consentDeclined ? "Return" : "Continue";
-  consentContinue.disabled = consentStep <= 2 && !consentDeclined && !consentIdentity[consentStep === 1 ? "participation" : "royalty"];
+  consentContinue.textContent = "Continue";
+  consentContinue.disabled = consentStep <= 2 && !consentIdentity[consentStep === 1 ? "participation" : "royalty"];
   consentShare.hidden = consentStep !== 3;
   document.querySelector("#consent-back").hidden = false;
   document.querySelector("#consent-back").textContent = "Retrace";
-  document.querySelector(".consent-actions").classList.toggle("has-back", consentStep > 1 || consentDeclined);
+  document.querySelector(".consent-actions").classList.toggle("has-back", consentStep > 1);
 }
 consentContinue.addEventListener("click", () => {
-  if (consentDeclined) {
-    showView("home-view");
-    return;
-  }
-  if (consentStep === 1 && consentIdentity.participation === "no") {
-    consentDeclined = true;
-    consentHeading.textContent = "No pressure";
-    consentCopy.textContent = "You can return whenever you’re ready. Nothing has been shared.";
-    consentOptions.hidden = true;
-    consentContinue.disabled = false;
-    consentContinue.textContent = "Return";
-    return;
-  }
   consentStep = Math.min(3, consentStep + 1);
   renderConsentStep();
 });
@@ -865,7 +845,7 @@ consentShare.addEventListener("click", () => {
   openShareDialog();
 });
 document.querySelector("#consent-back").addEventListener("click", () => {
-  if (consentStep > 1 && !consentDeclined) {
+  if (consentStep > 1) {
     consentStep -= 1;
     renderConsentStep();
   } else showView("home-view");
