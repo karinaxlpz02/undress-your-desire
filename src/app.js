@@ -155,6 +155,7 @@ function renderArchive(items) {
     [pathItems[index], pathItems[swap]] = [pathItems[swap], pathItems[index]];
   }
   const cruiseDuration = Math.max(36, pathItems.length * 1.6);
+  const cruiseNotes = [];
 
   archiveItems.forEach((item, index) => {
     const text = textFor(item).trim();
@@ -183,10 +184,24 @@ function renderArchive(items) {
     pathNote.textContent = pathText;
     pathNote.dataset.pathNote = "true";
     pathNote.style.setProperty("--cruise-duration", `${cruiseDuration}s`);
-    pathNote.style.setProperty("--cruise-delay", `${-(index * cruiseDuration / Math.max(1, pathItems.length))}s`);
     pathsField.append(pathNote);
+    cruiseNotes.push(pathNote);
 
   });
+  if (cruiseNotes.length) {
+    const cruiseGap = 20;
+    const cruiseHeights = cruiseNotes.map(note => note.offsetHeight);
+    const cruiseTravel = cruiseHeights.reduce((total, height) => total + height + cruiseGap, 0);
+    let cruiseOffset = 0;
+    cruiseNotes.forEach((note, index) => {
+      note.style.setProperty("--cruise-top", `${-cruiseTravel / 2}px`);
+      note.style.setProperty("--cruise-quarter-top", `${-cruiseTravel / 4}px`);
+      note.style.setProperty("--cruise-quarter-bottom", `${cruiseTravel / 4}px`);
+      note.style.setProperty("--cruise-bottom", `${cruiseTravel / 2}px`);
+      note.style.setProperty("--cruise-delay", `${-(cruiseOffset / cruiseTravel) * cruiseDuration}s`);
+      cruiseOffset += cruiseHeights[index] + cruiseGap;
+    });
+  }
   const globeCount = orbitItems.length;
   Array.from({ length: globeCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
     const globeImage = document.createElement("span");
