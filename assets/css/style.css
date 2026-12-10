@@ -420,6 +420,15 @@ body.night-mode .consent-option input:checked { background-color: var(--text-ink
 body.night-mode #note-detail-dialog.has-image .note-detail-content { color: #F6F6F5 !important; }
 body.night-mode #share-dialog::backdrop, body.night-mode #note-detail-dialog::backdrop { background-color: var(--page-bg); }
 
+/* Shared artwork backgrounds for the home, Pix, and Act of Vulnerability views. */
+#home-view, #globe-mode, #collection-scene, #about-view {
+  background-color: transparent;
+  background-image: url("../images/bg.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
 /* Full-screen composer footer and controls. */
 .share-dialog[open] { position: fixed; inset: 0 !important; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; transform: none; border-radius: 0; padding: 0 max(var(--gutter), env(safe-area-inset-left)) 0 max(var(--gutter), env(safe-area-inset-right)); }
 .image-upload { padding-top: .25rem; padding-bottom: .25rem; }
