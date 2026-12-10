@@ -356,19 +356,25 @@ button:hover { text-decoration: none; }
   font-size: calc(.62rem + 4pt);
 }
 
-/* Pix: repeated images orbit and rotate as the visitor scrolls. */
+/* Pix: up to six images sit on a spaced spherical grid and turn with the scroll. */
 #globe-mode.collection-scroll { height: 400svh; min-height: 400svh; overflow: visible; }
 #collection-scene { position: sticky; top: 3rem; height: calc(100svh - 10rem); min-height: 24rem; overflow: hidden; }
-#globe-space { position: relative; inset: auto; display: block; width: 100%; height: 100%; min-height: 0; perspective: 1100px; cursor: grab; touch-action: pan-y; }
-#globe-space:active { cursor: grabbing; }
-#globe { position: absolute; top: 50%; left: 50%; width: 0; height: 0; margin: 0; transform-style: preserve-3d; }
-#globe::after { display: none; }
-#globe .globe-image { position: absolute; top: 0; left: 0; display: block; width: var(--orbit-tile-size, clamp(4.75rem, 9vw, 8rem)); max-width: none; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; background: transparent; opacity: var(--orbit-opacity, 1); transform: translate(-50%, -50%) rotate(calc(var(--orbit-angle, 0deg) + var(--pix-scroll-angle, 0deg))) translateY(var(--orbit-offset, -22vmin)) rotate(calc(var(--orbit-counter-angle, 0deg) - var(--pix-scroll-angle, 0deg))) translate3d(var(--pix-x, 0px), var(--pix-y, 0px), 0) rotate(var(--pix-tilt, 0deg)) scale(var(--pix-scale, 1)); transform-style: preserve-3d; backface-visibility: visible; transition: transform .35s ease-out, opacity .2s ease; will-change: transform; }
-#globe .globe-image:hover { z-index: 2; --pix-scale: 1.12; --orbit-opacity: 1; }
+#globe-space { position: relative; inset: auto; display: block; width: 100%; height: 100%; min-height: 0; perspective: 1100px; touch-action: pan-y; }
+#globe { --pix-radius: min(31vw, 31vh); position: absolute; top: 50%; left: 50%; width: 0; height: 0; margin: 0; transform: rotateX(-8deg) rotateY(var(--pix-scroll-angle, 0deg)); transform-style: preserve-3d; will-change: transform; }
+#globe::before, #globe::after { position: absolute; top: 0; left: 0; width: calc(var(--pix-radius) + var(--pix-radius)); height: calc(var(--pix-radius) + var(--pix-radius)); border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 50%; content: ""; pointer-events: none; transform: translate(-50%, -50%); }
+#globe::after { transform: translate(-50%, -50%) rotateY(65deg) scaleX(.64); }
+#globe .globe-image { position: absolute; top: 0; left: 0; display: block; width: var(--pix-tile-size, clamp(54px, 18vmin, 96px)); max-width: none; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; background: transparent; transform: translate(-50%, -50%) rotateY(var(--pix-longitude, 0deg)) rotateX(var(--pix-latitude, 0deg)) translateZ(var(--pix-radius, 31vmin)) rotateY(calc(0deg - var(--pix-longitude, 0deg))) rotateX(calc(0deg - var(--pix-latitude, 0deg))) translate3d(var(--pix-x, 0px), var(--pix-y, 0px), 0) scale(var(--pix-scale, 1)); transform-style: preserve-3d; backface-visibility: hidden; transition: transform .35s ease-out; will-change: transform; }
+#globe .globe-image:hover { z-index: 2; --pix-scale: 1.12; }
 #globe .globe-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .globe-hint { opacity: .8; }
 @media (min-width: 700px) {
-  #globe .globe-image:nth-child(9n + 1) { aspect-ratio: 1.4; }
+  #globe .globe-image { width: clamp(64px, 8vmin, 104px); }
+}
+@media (max-width: 699px) {
+  #globe-mode.collection-scroll { height: 360svh; min-height: 360svh; }
+  #collection-scene { top: max(2rem, env(safe-area-inset-top)); height: calc(100svh - 8rem); min-height: 25rem; }
+  #globe { --pix-radius: min(34vw, 30vh); }
+  #globe .globe-image { width: clamp(52px, 17vmin, 72px); }
 }
 
 /* Cruise: notes descend along a loose helical path and loop. */

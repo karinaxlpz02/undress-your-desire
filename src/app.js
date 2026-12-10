@@ -280,24 +280,18 @@ function renderArchive(items) {
       cruiseOffset += cruiseHeights[index] + cruiseGap;
     });
   }
-  const pixRingCount = 3;
-  const pixCount = orbitItems.length ? Math.max(12, orbitItems.length * pixRingCount) : 0;
-  const pixItemsPerRing = pixCount ? Math.ceil(pixCount / pixRingCount) : 0;
-  Array.from({ length: pixCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
+  const pixItems = orbitItems.slice(0, 6);
+  const pixCount = pixItems.length;
+  globe.style.setProperty("--pix-scroll-angle", "0deg");
+  pixItems.forEach((item, index) => {
     const globeImage = document.createElement("span");
     globeImage.className = "globe-note globe-image";
-    globeImage.style.setProperty("--pix-depth", String(.35 + (index % 5) * .16));
-    globeImage.style.setProperty("--pix-tilt", `${((index * 17) % 7) - 3}deg`);
-    const orbitRing = Math.floor(index / pixItemsPerRing);
-    const orbitSlot = index % pixItemsPerRing;
-    const orbitAngle = orbitSlot * 360 / pixItemsPerRing + orbitRing % 2 * 180 / pixItemsPerRing;
-    const orbitRadius = Math.min(Math.min(window.innerWidth, window.innerHeight) * .2, 200) + orbitRing * 55;
-    const orbitTileSize = Math.max(42, Math.min(128, 1800 / pixItemsPerRing));
-    globeImage.style.setProperty("--orbit-angle", `${orbitAngle}deg`);
-    globeImage.style.setProperty("--orbit-counter-angle", `${-orbitAngle}deg`);
-    globeImage.style.setProperty("--orbit-offset", `${-orbitRadius}px`);
-    globeImage.style.setProperty("--orbit-tile-size", `${orbitTileSize}px`);
-    globeImage.style.setProperty("--orbit-opacity", String(1 - orbitRing * .14));
+    const y = pixCount === 1 ? 0 : 1 - 2 * index / (pixCount - 1);
+    const latitude = Math.asin(y) * 180 / Math.PI;
+    const longitude = index * 137.508;
+    globeImage.style.setProperty("--pix-latitude", `${latitude}deg`);
+    globeImage.style.setProperty("--pix-longitude", `${longitude}deg`);
+    globeImage.style.setProperty("--pix-depth", String(.45 + (index % 4) * .15));
     const image = document.createElement("img");
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
