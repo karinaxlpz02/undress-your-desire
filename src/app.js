@@ -58,6 +58,7 @@ const consentShare = document.querySelector("#consent-share");
 let consentStep = 1;
 let consentIdentity = { name: "", email: "", participation: "", royalty: "" };
 let archiveItems = [];
+let collectionItems = [];
 let archiveLoaded = false;
 const pathParticleGroups = new Set();
 let pixPointerFrame = 0;
@@ -177,8 +178,9 @@ function websiteNotes() {
 }
 
 function renderArchive(items) {
-  const orbitItems = items.filter(item => imageFor(item));
-  archiveItems = items.filter(item => textFor(item).trim());
+  collectionItems = items.filter(item => textFor(item).trim() || imageFor(item));
+  const orbitItems = collectionItems.filter(item => imageFor(item));
+  archiveItems = collectionItems.filter(item => textFor(item).trim());
   for (let index = archiveItems.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(Math.random() * (index + 1));
     [archiveItems[index], archiveItems[swap]] = [archiveItems[swap], archiveItems[index]];
@@ -191,11 +193,13 @@ function renderArchive(items) {
   archive.replaceChildren();
   pathsField.replaceChildren();
   globe.replaceChildren();
-  if (!archiveItems.length) {
+  if (!collectionItems.length) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
     empty.textContent = "The archive is waiting for its first line.";
     archive.append(empty);
+  }
+  if (!archiveItems.length) {
     pathsField.textContent = "The archive is waiting for its first line.";
   }
   const pathItems = [...archiveItems];
@@ -210,13 +214,16 @@ function renderArchive(items) {
     const text = textFor(item).trim();
     const card = document.createElement("article");
     card.className = "desire-card";
-    const content = document.createElement("span");
-    content.textContent = text;
-    card.append(content);
-    if (typeof item.image === "string" && item.image.startsWith("data:image/")) {
+    if (text) {
+      const content = document.createElement("span");
+      content.textContent = text;
+      card.append(content);
+    }
+    const cardImage = imageFor(item);
+    if (cardImage) {
       const image = document.createElement("img");
       image.className = "desire-image";
-      image.src = item.image;
+      image.src = cardImage;
       image.alt = "Image shared with this desire";
       image.loading = "lazy";
       card.append(image);
@@ -240,6 +247,21 @@ function renderArchive(items) {
     pathsField.append(pathNote);
     cruiseNotes.push(pathNote);
 
+  });
+  collectionItems.filter(item => !textFor(item).trim() && imageFor(item)).forEach(item => {
+    const card = document.createElement("article");
+    card.className = "desire-card";
+    const image = document.createElement("img");
+    image.className = "desire-image";
+    image.src = imageFor(item);
+    image.alt = "Image shared in the desire collection";
+    image.loading = "lazy";
+    card.append(image);
+    const meta = document.createElement("span");
+    meta.className = "card-meta";
+    meta.textContent = `${noteLocation(item)} · ${noteTime(item)}`;
+    card.append(meta);
+    archive.append(card);
   });
   if (cruiseNotes.length) {
     const cruiseGap = 20;
@@ -268,7 +290,7 @@ function renderArchive(items) {
     globeImage.append(image);
     globe.append(globeImage);
   });
-  archiveCount.textContent = archiveItems.length;
+  archiveCount.textContent = collectionItems.length;
   archive.setAttribute("aria-busy", "false");
   updateCollectionScene();
 }
@@ -289,7 +311,7 @@ async function loadArchive() {
       for (const block of result.data || []) {
         if (block.type === "Image") {
           const imageUrl = imageFor(block);
-          if (imageUrl) items.push({ id: block.id, imageUrl, source: "are.na" });
+          if (imageUrl) items.push({ id: block.id, imageUrl, author: block.user?.name || "notes on desire", user: block.user, createdAt: block.created_at, location: block.location || block.metadata?.location || block.metadata?.place || block.user?.location, city: block.city || block.metadata?.city || block.user?.city, country: block.country || block.metadata?.country || block.user?.country, metadata: block.metadata, source: "are.na" });
           continue;
         }
         if (block.type !== "Text") continue;
@@ -523,7 +545,7 @@ async function shareNote() {
     const notes = websiteNotes();
     notes.unshift(note);
     localStorage.setItem("shared-desires-website-notes", JSON.stringify(notes));
-    renderArchive([...notes, ...archiveItems.filter(item => !String(item.id || "").startsWith("website-"))]);
+    renderArchive([...notes, ...collectionItems.filter(item => !String(item.id || "").startsWith("website-"))]);
     shareMessage.textContent = "Your note has been added to this website’s collection on this device.";
     transcript.value = "";
     transcript.classList.remove("is-disintegrating");
