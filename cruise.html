@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#F6F6F5">
   <title>Cruise | Undress Your Desire</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=75">
+  <link rel="stylesheet" href="assets/css/style.css?v=76">
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.30/dist/bundle.min.js"></script>
 </head>
@@ -68,6 +68,18 @@
           <input id="consent-name" name="name" autocomplete="name" placeholder="Your name" required>
           <label for="consent-email">Email</label>
           <input id="consent-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+          <div class="compensation-fields" id="compensation-fields" hidden>
+            <label for="consent-address">Mailing address</label>
+            <input id="consent-address" name="address" autocomplete="street-address" placeholder="Your mailing address">
+            <label for="consent-payment-method">Payment method</label>
+            <select id="consent-payment-method" name="payment-method">
+              <option value="">Choose Venmo or PayPal</option>
+              <option value="venmo">Venmo</option>
+              <option value="paypal">PayPal</option>
+            </select>
+            <label for="consent-payment-username" id="consent-payment-username-label">Venmo or PayPal username</label>
+            <input id="consent-payment-username" name="payment-username" autocomplete="off" placeholder="Your Venmo or PayPal username">
+          </div>
         </div>
         <div class="consent-actions">
           <button class="record-button secondary" id="consent-back" type="button">Retrace</button>
@@ -126,6 +138,6 @@
     </dialog>
   </main>
   <script src="nav-fallback.js?v=18"></script>
-  <script type="module" src="assets/js/app.js?v=69"></script>
+  <script type="module" src="assets/js/app.js?v=70"></script>
 </body>
 </html>

@@ -51,6 +51,13 @@ const consentStepLabel = document.querySelector("#consent-step-label");
 const consentHeading = document.querySelector("#consent-heading");
 const consentCopy = document.querySelector("#consent-copy");
 const consentFields = document.querySelector("#consent-fields");
+const compensationFields = document.querySelector("#compensation-fields");
+const consentName = document.querySelector("#consent-name");
+const consentEmail = document.querySelector("#consent-email");
+const consentAddress = document.querySelector("#consent-address");
+const consentPaymentMethod = document.querySelector("#consent-payment-method");
+const consentPaymentUsername = document.querySelector("#consent-payment-username");
+const consentPaymentUsernameLabel = document.querySelector("#consent-payment-username-label");
 const consentOptions = document.querySelector("#consent-options");
 const consentOptionList = document.querySelector("#consent-option-list");
 const consentContinue = document.querySelector("#consent-continue");
@@ -954,17 +961,23 @@ function openShareDialog() {
 }
 function openConsent() {
   consentStep = 1;
-  consentIdentity = { name: "", email: "", participation: "", royalty: "" };
-  document.querySelector("#consent-name").value = "";
-  document.querySelector("#consent-email").value = "";
+  consentIdentity = { name: "", email: "", address: "", paymentMethod: "", paymentUsername: "", participation: "", royalty: "" };
+  consentName.value = "";
+  consentEmail.value = "";
+  consentAddress.value = "";
+  consentPaymentMethod.value = "";
+  consentPaymentUsername.value = "";
   renderConsentStep();
   showView("consent-view");
 }
 function renderConsentStep() {
+  const compensationRequested = consentIdentity.royalty === "receive";
   const screens = [
     ["The Terms of Our Intimacy", "Your words may become part of an ongoing creative practice exploring desire and intimacy, extending beyond this website into physical and digital creative objects.\n\nYour contributions will not be sold as data, and your identity will not be published.", [["yes", "You have my consent, xoxo <3"], ["no", "Not today, babe..."]]],
     ["Let's share the pleasure", "If your words become part of a creative object that is sold, would you like to receive 5% of its sale price, excluding taxes, shipping, and refunds?", [["receive", "Absolutely <3"], ["waive", "For the love of it — I waive financial compensation"]]],
-    ["Between you and me", "Leave an email address so the creator can contact you if your words are used in a commercial object. Your email will remain private."]
+    ["Between you and me", compensationRequested
+      ? "Share your name, email, mailing address, and Venmo or PayPal username so the creator can arrange compensation. These details will remain private."
+      : "Share your name and email so the creator can contact you if your words are used in a commercial object. These details will remain private."]
   ];
   consentStepLabel.textContent = `${consentStep} of 3`;
   consentHeading.textContent = screens[consentStep - 1][0];
@@ -993,6 +1006,16 @@ function renderConsentStep() {
     }
   }
   consentFields.hidden = consentStep !== 3;
+  compensationFields.hidden = consentStep !== 3 || !compensationRequested;
+  consentAddress.required = compensationRequested;
+  consentPaymentMethod.required = compensationRequested;
+  consentPaymentUsername.required = compensationRequested;
+  consentName.value = consentIdentity.name;
+  consentEmail.value = consentIdentity.email;
+  consentAddress.value = consentIdentity.address;
+  consentPaymentMethod.value = consentIdentity.paymentMethod;
+  consentPaymentUsername.value = consentIdentity.paymentUsername;
+  consentPaymentUsernameLabel.textContent = consentIdentity.paymentMethod === "paypal" ? "PayPal email or username" : consentIdentity.paymentMethod === "venmo" ? "Venmo username" : "Venmo or PayPal username";
   consentContinue.hidden = consentStep === 3;
   consentContinue.textContent = "Continue";
   consentContinue.disabled = consentStep <= 2 && !consentIdentity[consentStep === 1 ? "participation" : "royalty"];
@@ -1006,12 +1029,26 @@ consentContinue.addEventListener("click", () => {
   renderConsentStep();
 });
 consentShare.addEventListener("click", () => {
-  const name = document.querySelector("#consent-name");
-  const email = document.querySelector("#consent-email");
-  if (!name.reportValidity() || !email.reportValidity()) return;
-  consentIdentity = { ...consentIdentity, name: name.value.trim(), email: email.value.trim() };
+  if (!consentName.reportValidity() || !consentEmail.reportValidity()) return;
+  const compensationRequested = consentIdentity.royalty === "receive";
+  if (compensationRequested && (!consentAddress.reportValidity() || !consentPaymentMethod.reportValidity() || !consentPaymentUsername.reportValidity())) return;
+  consentIdentity = {
+    ...consentIdentity,
+    name: consentName.value.trim(),
+    email: consentEmail.value.trim(),
+    address: compensationRequested ? consentAddress.value.trim() : "",
+    paymentMethod: compensationRequested ? consentPaymentMethod.value : "",
+    paymentUsername: compensationRequested ? consentPaymentUsername.value.trim() : ""
+  };
   showView("share-view");
   openShareDialog();
+});
+for (const [input, key] of [[consentName, "name"], [consentEmail, "email"], [consentAddress, "address"], [consentPaymentMethod, "paymentMethod"], [consentPaymentUsername, "paymentUsername"]]) {
+  input.addEventListener("input", () => { consentIdentity[key] = input.value; });
+}
+consentPaymentMethod.addEventListener("change", () => {
+  consentIdentity.paymentMethod = consentPaymentMethod.value;
+  consentPaymentUsernameLabel.textContent = consentPaymentMethod.value === "paypal" ? "PayPal email or username" : consentPaymentMethod.value === "venmo" ? "Venmo username" : "Venmo or PayPal username";
 });
 document.querySelector("#consent-back").addEventListener("click", () => {
   if (consentStep > 1) {
