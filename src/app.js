@@ -289,12 +289,15 @@ function renderArchive(items) {
   Array.from({ length: pixCount }, (_, index) => orbitItems[index % orbitItems.length]).forEach((item, index) => {
     const globeImage = document.createElement("span");
     globeImage.className = "globe-note globe-image";
-    const y = pixCount === 1 ? 0 : 1 - 2 * index / (pixCount - 1);
-    const latitude = Math.asin(y) * 180 / Math.PI;
-    const longitude = index * 137.508;
+    // Two latitude bands with three evenly spaced images each make the sphere
+    // read as a calm, navigable image orbit instead of a scattered point cloud.
+    const row = Math.floor(index / 3);
+    const column = index % 3;
+    const latitude = row === 0 ? 24 : -24;
+    const longitude = column * 120 + (row ? 60 : 0);
     globeImage.style.setProperty("--pix-latitude", `${latitude}deg`);
     globeImage.style.setProperty("--pix-longitude", `${longitude}deg`);
-    globeImage.style.setProperty("--pix-depth", String(.45 + (index % 4) * .15));
+    globeImage.style.setProperty("--pix-depth", String(.8 + (column % 2) * .15));
     const image = document.createElement("img");
     image.src = imageFor(item);
     image.alt = "Image shared in the desire collection";
